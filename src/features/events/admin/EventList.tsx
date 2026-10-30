@@ -1,9 +1,10 @@
-import { getAllevents } from "../dal";
+
+import { getAllEvents } from "../dal";
 import AdminEventCardList from "./AdminEventCardList";
 
 export default async function EventList() {
 
-    const events = await getAllevents();
+    const events = await getAllEvents();
 
     return (
         <div className="w-full">

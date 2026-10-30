@@ -1,19 +1,19 @@
-import { getAllevents } from "@/src/features/events/dal";
-import { Title } from "@/components/ui/title";
+
 import EventListVisitor from "@/components/PageComp/EventsPagComp/EventListVisiteur";
-import { Quote } from "@/components/ui/quote";
 import { Container } from "@/components/ui/Container";
+import { getAllEvents } from "@/src/features/events/dal";
+import { BodyP, Title1 } from "@/components/ui/typography";
 
 export default async function EventsVisitorPage() {
     // On utilise ton DAL existant pour récupérer tous les événements
-    const events = await getAllevents();
+    const events = await getAllEvents();
     return (
         <Container>
             <div className="space-y-2 mb-10">
-                <Title>Le calendrier des événements</Title>
-                <Quote>
+                <Title1>Le calendrier des événements</Title1>
+                <BodyP>
                     Retrouvez les rendez-vous passés et à venir des Foulées Avrillaises.
-                </Quote>
+                </BodyP>
             </div>
             <EventListVisitor events={events} />
         </Container>

@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Download, FileText, ChevronRight } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import LegalDocRowActions from "../admin/LegalDocRowActions";
 import EmptyCategory from "@/components/common/feedback/EmptyCategory";
 import { getLegalDocs } from "../../dal";
@@ -32,13 +32,13 @@ export default async function LegalDocsCardMobile({ isAdminPage }: LegalDocsCard
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
             {docs.map((doc) => (
-                <Card 
-                    key={doc.id} 
+                <Card
+                    key={doc.id}
                     className="group flex flex-col h-full border-none shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden bg-white rounded-tl-[2rem] rounded-br-[2rem]"
                 >
                     <div className="relative h-40 w-full overflow-hidden bg-primary/5 flex items-center justify-center">
                         <FileText size={64} className="text-primary/20 transition-transform duration-500 group-hover:scale-110" />
-                        
+
                         <div className="absolute top-4 left-4">
                             <Badge className="bg-primary/90 hover:bg-primary backdrop-blur-sm border-none font-bold uppercase tracking-wider text-[10px]">
                                 Document Officiel
@@ -65,9 +65,9 @@ export default async function LegalDocsCardMobile({ isAdminPage }: LegalDocsCard
 
                         <div className="pt-4 mt-auto border-t border-primary/5 flex justify-end">
                             {doc.Url ? (
-                                <a 
-                                    href={doc.Url} 
-                                    target="_blank" 
+                                <a
+                                    href={doc.Url}
+                                    target="_blank"
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-tighter text-sm group/link"
                                 >

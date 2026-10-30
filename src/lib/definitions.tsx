@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 // ============= CONFIGURATION GLOBALE =====================
-const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB (Ajusté pour correspondre à vos messages d'erreur)
-const MAX_DOC_SIZE = 10 * 1024 * 1024; // 10MB pour les documents légaux
+const MAX_FILE_SIZE = 4 * 1024 * 1024; // 4MB 
+const MAX_DOC_SIZE = 10 * 1024 * 1024; // 10MB 
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 const ACCEPTED_DOC_TYPES = [...ACCEPTED_IMAGE_TYPES, "application/pdf"];
 const phoneRegex = /^(?:(?:\+|00)33|0)\s*[1-9](?:[\s.-]*\d{2}){4}$/;
@@ -63,7 +63,7 @@ export const inviteSchema = z.object({
   email: emailSchema,
 });
 
-// ============= SCHÉMAS DES ÉVÉNEMENTS =====================
+// ============= EVENT SCHEMA =====================
 export const EventTypeEnum = z.enum([
   "TRAIL", "COURSE_ROUTE", "ENTRAINEMENT", "VIE_DU_CLUB", "SORTIE", "AUTRE"
 ], { message: "Le type d'événement est requis et doit être valide." });
@@ -78,7 +78,7 @@ export const eventBase = z.object({
     if (!val || val === "") return undefined;
     return val;
   }, z.coerce.date({ message: "La date de fin est invalide." }).optional()),
-  place: z.string({ message: "Le lieu de l'événement est requis." })
+  location: z.string({ message: "Le lieu de l'événement est requis." })
     .trim().min(2, { message: "Le lieu doit contenir au moins 2 caractères." }),
   eventtype: EventTypeEnum,
   description: z.string().max(3000, { message: "La description est trop longue." }).optional().or(z.literal("")),
@@ -87,14 +87,13 @@ export const eventBase = z.object({
   accommodations: z.array(z.string()).optional(),
 });
 
-// CREATE : L'image est obligatoire, et on vérifie que dateEnd > dateStart
+
 export const eventSchema = eventBase.extend({
   picture: z.instanceof(File, { message: "L'image de couverture est requise." })
     .refine((file) => file.size > 0, "L'image est requise et ne peut pas être vide.")
     .refine((file) => file.size <= MAX_FILE_SIZE, "La taille de l'image ne doit pas dépasser 4MB.")
     .refine((file) => ACCEPTED_IMAGE_TYPES.includes(file.type), "Format invalide. Seuls .jpg, .png, et .webp sont acceptés."),
 }).refine((data) => {
-  // CORRECTION : On vérifie si dateEnd existe avant de comparer
   if (!data.dateEnd) return true;
   return data.dateEnd > data.dateStart;
 }, {
@@ -102,13 +101,12 @@ export const eventSchema = eventBase.extend({
   path: ["dateEnd"],
 });
 
-// UPDATE : L'image est optionnelle, et on vérifie que dateEnd > dateStart
+// UPDATE 
 export const eventUpdateSchema = eventBase.extend({
   picture: z.instanceof(File).optional()
     .refine((file) => !file || file.size === 0 || file.size <= MAX_FILE_SIZE, `Taille max 4MB.`)
     .refine((file) => !file || file.size === 0 || ACCEPTED_IMAGE_TYPES.includes(file.type), "Seuls .jpg, .png, .webp sont acceptés."),
 }).refine((data) => {
-  // CORRECTION : On vérifie si dateEnd existe avant de comparer
   if (!data.dateEnd) return true;
   return data.dateEnd > data.dateStart;
 }, {
@@ -179,89 +177,37 @@ export const membershipSchema = z.object({
   path: ["partnerUserId"],
 });
 
+// ============= TYPES DE DONNÉES DE FORMULAIRE (INFERRED FROM ZOD) =====================
+export type LoginFormData = z.infer<typeof loginSchema>;
+export type NewPasswordFormData = z.infer<typeof newPasswordSchema>;
+export type RegisterFormData = z.infer<typeof registerFormSchema>;
+export type InviteUserFormData = z.infer<typeof inviteSchema>;
+export type EventFormData = z.infer<typeof eventSchema>;
+export type EventUpdateFormData = z.infer<typeof eventUpdateSchema>;
+export type LegalDocFormData = z.infer<typeof legalDocSchema>;
+export type ProfileFormData = z.infer<typeof profileFormSchema>;
 export type MembershipFormValues = z.infer<typeof membershipSchema>;
 
 // ============= TYPES DE RETOUR POUR SERVER ACTIONS (FORM STATES) =====================
-
-export type ProfileFormState = {
-  error?: {
-    name?: string[];
-    lastname?: string[];
-    genre?: string[];
-    phone?: string[];
-    profileImage?: string[];
-    address?: string[];
-    zipCode?: string[];
-    city?: string[];
-    birthdate?: string[];
-    picture?: string[];
-    emergencyPhone?: string[];
-  };
+/**
+ * Generic ActionState helper:
+ * Déduit automatiquement les erreurs de champs depuis n'importe quel schéma Zod.
+ * Supporte à la fois `error` et `errors` pour rester compatible avec tous les composants.
+ */
+export type ActionState<T extends z.ZodType> = {
+  error?: Partial<Record<keyof z.infer<T>, string[]>>;
+  errors?: Partial<Record<keyof z.infer<T>, string[]>>;
   message?: string | null;
   success?: boolean;
+  fields?: Record<string, any>;
 } | undefined;
 
-export type LegalDocFormState = {
-  error?: {
-    title?: string[];
-    description?: string[];
-    file?: string[];
-  };
-  message?: string | null;
-} | undefined;
-
-// CORRECTION : Retourne l'état des erreurs, et non les données Zod
-export type EventFormState = {
-  error?: {
-    title?: string[];
-    dateStart?: string[];
-    dateEnd?: string[];
-    place?: string[];
-    eventtype?: string[];
-    description?: string[];
-    distances?: string[];
-    meals?: string[];
-    accommodations?: string[];
-    picture?: string[];
-  };
-  message?: string | null;
-} | undefined;
-
-export type LoginFormState = {
-  errors?: {
-    email?: string[];
-    password?: string[];
-  };
-  message?: string;
-} | undefined;
-
-export type RegisterFormState = {
-  errors?: {
-    name?: string[];
-    lastname?: string[];
-    genre?: string[];
-    profileImage?: string[];
-    email?: string[];
-    phone?: string[];
-    password?: string[];
-    confirmPassword?: string[];
-    birthdate?: string[];
-    address?: string[];
-    zipCode?: string[];
-    city?: string[];
-    emergencyName?: string[];
-    emergencyLastName?: string[];
-    emergencyPhone?: string[];
-    terms?: string[];
-  };
-  message?: string | null;
-  success?: boolean;
-} | undefined;
-
-export type InviteUserState = {
-  errors?: {
-    email?: string[];
-  };
-  message: string | null;
-  success: boolean;
-};
+export type LoginFormState = ActionState<typeof loginSchema>;
+export type ResetPasswordFormState = ActionState<typeof newPasswordSchema>;
+export type RecoveryFormState = ActionState<typeof inviteSchema>;
+export type RegisterFormState = ActionState<typeof registerFormSchema>;
+export type InviteUserState = ActionState<typeof inviteSchema>;
+export type EventFormState = ActionState<typeof eventSchema>;
+export type LegalDocFormState = ActionState<typeof legalDocSchema>;
+export type ProfileFormState = ActionState<typeof profileFormSchema>;
+export type MembershipFormState = ActionState<typeof membershipSchema>;

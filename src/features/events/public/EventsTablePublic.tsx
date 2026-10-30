@@ -1,8 +1,9 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { EventListItem } from "../dal";
+import { EventCard } from "../dal";
+
 
 interface EventsProps {
-    events: EventListItem[];
+    events: EventCard[];
 }
 
 

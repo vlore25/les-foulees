@@ -1,27 +1,28 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { BodyP } from "@/components/ui/typography";
 import { CheckCircle2 } from "lucide-react";
 import Link from "next/link";
+import { ReactNode } from "react";
 
 interface SuccesCardProps {
     title: string | null | undefined;
-    message: string | null | undefined; 
-    link?: string
+    message: ReactNode | null | undefined;
+    link?: string | null
     linkMessage?: string
 }
 export default function SuccesCard({ title, message, link, linkMessage }: SuccesCardProps) {
     return (
-        <Card className="w-full max-w-xs bg-green-50 border border-green-200 text-green-700 px-4 py-6 rounded-lg flex flex-col items-center text-center space-y-3">
-            <CardHeader>
-                <CheckCircle2 className="w-10 h-10 text-green-600" />
-                <CardTitle className="text-green-600 text-center">{title}</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-col text-center space-y-2">
+        <div className="w-full max-w-xs  border py-3 rounded-sm flex flex-col items-center text-center space-y-2">
+            <div className="flex flex-row items-center">
+                <CheckCircle2 className="w-8 h-8 text-primary" />
+                <BodyP className="text-primary text-center">{title}</BodyP>
+            </div>
+            <div className="flex flex-col text-center">
                 {message}
-                {link && 
-                <Link href={link} className="text-sm font-semibold text-green-800 underline hover:text-green-900 hover:no-underline transition-all">
-                    {linkMessage}
-                </Link>}
-            </CardContent>
-        </Card>
+                {link &&
+                    <Link href={link} className="text-sm font-semibold text-green-800 underline hover:text-green-900 hover:no-underline transition-all">
+                        {linkMessage}
+                    </Link>}
+            </div>
+        </div>
     );
 }

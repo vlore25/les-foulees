@@ -8,9 +8,9 @@ export default function ExternalLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col">
       <Header />
-      <main className="bg-muted/20 min-h-screen">
+      <main className="min-h-screen my-3">
         {children}
       </main>
       <Footer />

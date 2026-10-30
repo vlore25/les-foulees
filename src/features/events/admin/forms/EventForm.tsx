@@ -9,10 +9,11 @@ import {
 } from "@/components/ui/popover";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { CalendarIcon, ChevronDownIcon, UploadCloud, MapPin, Tag, AlignLeft, Ruler } from "lucide-react";
+import { CalendarIcon, ChevronDownIcon, UploadCloud, MapPin } from "lucide-react";
 import { useActionState, useState } from "react";
 import { getAssetUrl } from "@/src/lib/utils";
-import { createEvent, updateEventAction, type EventFormState } from "../../events.actions";
+import { createEvent, updateEventAction } from "../../events.actions";
+import type { EventFormState } from "@/src/lib/definitions";
 import { Event } from "@/prisma/generated/client";
 import DynamicListManager from "./ParticipationManage";
 import { Label } from "@/components/ui/Label";
@@ -66,21 +67,21 @@ export default function EventForm({ event }: EventFormProps) {
 
                 {/* LIEU */}
                 <div className="space-y-2 flex flex-col">
-                    <Label htmlFor="place">
+                    <Label htmlFor="location">
                         Lieu / Localisation
                     </Label>
                     <div className="relative">
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/40" />
                         <Input
-                            id="place"
-                            name="place"
+                            id="location"
+                            name="location"
                             defaultValue={event?.location || ""}
                             placeholder="Ex: Avrillé, Maine-et-Loire"
                             className="pl-10 rounded-lg border-primary/10 focus:border-primary/30"
                         />
                     </div>
-                    {state?.error?.place && (
-                        <p className="text-red-500 text-sm">{state.error.place[0]}</p>
+                    {state?.error?.location && (
+                        <p className="text-red-500 text-sm">{state.error.location[0]}</p>
                     )}
                 </div>
             </div>
@@ -123,11 +124,11 @@ export default function EventForm({ event }: EventFormProps) {
                         Distances / Rôles
                     </Label>
                     <div className="p-4 border border-primary/10 rounded-lg bg-muted/20">
-                        <DynamicListManager 
+                        <DynamicListManager
                             name="distances"
                             label="Ajouter des distances (Ex: 10km, Bénévole)"
                             placeholder="Ex: 10km, 5km..."
-                            initialItems={event?.distances} 
+                            initialItems={event?.distances}
                         />
                     </div>
                 </div>
@@ -140,11 +141,11 @@ export default function EventForm({ event }: EventFormProps) {
                         Options de Repas
                     </Label>
                     <div className="p-4 border border-primary/10 rounded-lg bg-muted/20">
-                        <DynamicListManager 
+                        <DynamicListManager
                             name="meals"
                             label="Ajouter des repas (Ex: Repas samedi)"
                             placeholder="Ex: Repas végétarien..."
-                            initialItems={event?.meals} 
+                            initialItems={event?.meals}
                         />
                     </div>
                 </div>
@@ -155,11 +156,11 @@ export default function EventForm({ event }: EventFormProps) {
                         Options d'Hébergement
                     </Label>
                     <div className="p-4 border border-primary/10 rounded-lg bg-muted/20">
-                        <DynamicListManager 
+                        <DynamicListManager
                             name="accommodations"
                             label="Ajouter des hébergements (Ex: Nuit du 12)"
                             placeholder="Ex: Nuit Gymnase..."
-                            initialItems={event?.accommodations} 
+                            initialItems={event?.accommodations}
                         />
                     </div>
                 </div>

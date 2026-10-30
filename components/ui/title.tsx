@@ -3,7 +3,7 @@ import { cn } from "@/src/lib/utils"
 
 interface TitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
   className?: string
-  noLine?: boolean 
+  noLine?: boolean
 }
 
 function Title({
@@ -13,18 +13,16 @@ function Title({
   ...props
 }: TitleProps) {
   return (
-    <div className="py-4 w-fit group">
-      <h2
-        data-slot="title"
-        className={cn(
-          "text-3xl sm:text-4xl font-black tracking-tighter text-title select-none uppercase",
-          className
-        )}
-        {...props}
-      >
-        {children}
-      </h2>
-    </div>
+    <h2
+      data-slot="title"
+      className={cn(
+        "text-2xl sm:text-3xl lg:text-4xl text-title uppercase font-bold ",
+        className
+      )}
+      {...props}
+    >
+      {children}
+    </h2>
   )
 }
 

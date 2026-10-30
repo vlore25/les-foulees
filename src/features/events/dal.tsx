@@ -4,127 +4,60 @@ import { cache } from "react";
 import { getCurrentUser } from "../users/dal";
 
 
-export type EventListItem = {
-  id: string;
-  title: string;
-  imgUrl: string;
-  description: string | null;
-  dateStart: Date | null;
-  dateEnd: Date | null;
-  location: string;
-  type: string;
-  distances: string[];
-  meals: string[];
-  accommodations: string[];
-  isParticipant: boolean;
-  userDistance: string | null;
-  userMeals: string[];
-  userAccommodations: string[];
-  carpooling: boolean;
-  participantCount: number;
-}
 
-//GET ALL EVENTS
-export async function getAllevents8(): Promise<EventListItem[]> {
+export async function getAllEvents({ includeParticipants = false } = {}) {
   const session = await getSession();
-  const userId = session?.userId;
 
-  const events = await db.orm.public.Event
-    .select(
-      'id',
-      'title',
-      'imgUrl',
-      'description',
-      'dateStart',
-      'dateEnd',
-      'location',
-      'type',
-      'distances',
-      'meals',
-      'accommodations',
-    )
+  const eventsPromise = db.orm.public.Event
+    .select('id', 'title', 'imgUrl', 'dateStart', 'dateEnd', 'location', 'type', 'description')
     .include('registrations', (reg) =>
-      reg
-        .where({ userId: userId })
-        .select('distance', 'meals', 'accommodations', 'carpooling')
-
+      reg.where({ userId: session?.userId }).select('id')
     )
-    .orderBy((p) => p.createdAt.asc())
+    .orderBy((p) => p.dateStart.asc())
     .all();
 
+  const countsPromise = includeParticipants
+    ? db.orm.public.Event
+      .select('id')
+      .include('registrations', (reg) => reg.count())
+      .all()
+    : Promise.resolve(null);
 
 
-  return events.map(event => ({
+  const [eventsData, countsData] = await Promise.all([eventsPromise, countsPromise]);
+
+  const countMap = new Map();
+  if (countsData) {
+    countsData.forEach((item: any) => {
+      countMap.set(item.id, item.registrations); // stores the total count
+    });
+  }
+
+  // 4. Map and return the combined data
+  return eventsData.map(event => ({
     id: event.id,
     title: event.title,
     imgUrl: event.imgUrl,
     description: event.description,
-    dateStart: event.dateStart,
-    dateEnd: event.dateEnd,
+    dateStart: event.dateStart ? new Date(event.dateStart) : null,
+    dateEnd: event.dateEnd ? new Date(event.dateEnd) : null,
     location: event.location,
     type: event.type,
-    distances: event.distances,
-    meals: event.meals,
-    accommodations: event.accommodations,
     isParticipant: event.registrations.length > 0,
-    userDistance: event.registrations[0]?.distance || null,
-    userMeals: event.registrations[0]?.meals || [],
-    userAccommodations: event.registrations[0]?.accommodations || [],
-    carpooling: event.registrations[0]?.carpooling || false,
-    participantCount: event.registrations.length || 0
+    participantCount: includeParticipants ? (countMap.get(event.id) || 0) : undefined,
   }));
 }
 
+export type EventCard = Awaited<ReturnType<typeof getAllEvents>>[number];
 
-export async function getAllevents(): Promise<EventListItem[]> {
-  const session = await getSession();
-  const userId = session?.userId;
-  const eventTest = await getAllevents8();
+/*
 
-  const events = await prisma.event.findMany({
-    select: {
-      id: true,
-      title: true,
-      imgUrl: true,
-      description: true,
-      dateStart: true,
-      dateEnd: true,
-      location: true,
-      type: true,
-      distances: true,
-      meals: true,
-      accommodations: true,
-      registrations: {
-        where: { userId: userId ?? "" },
-        select: { distance: true, meals: true, accommodations: true, carpooling: true }
-      },
-      _count: {
-        select: { registrations: true }
-      }
-    },
-    orderBy: { dateStart: 'asc' }
-  });
-
-  return events.map(event => ({
-    id: event.id,
-    title: event.title,
-    imgUrl: event.imgUrl,
-    description: event.description,
-    dateStart: event.dateStart,
-    dateEnd: event.dateEnd,
-    location: event.location,
-    type: event.type,
-    distances: event.distances,
-    meals: event.meals,
-    accommodations: event.accommodations,
-    isParticipant: event.registrations.length > 0,
-    userDistance: event.registrations[0]?.distance || null,
-    userMeals: event.registrations[0]?.meals || [],
-    userAccommodations: event.registrations[0]?.accommodations || [],
-    carpooling: event.registrations[0]?.carpooling || false,
-    participantCount: event._count.registrations
-  }));
+export async function getEventDetail(eventId: string) {
+  const eventDetails = await db.orm.public.Event
+    .select('distances', 'meals', 'accommodations')
+    .include('registrations')
 }
+*/
 
 // GET EVENT BY ID
 export const getEventById = cache(async (eventId: string) => {
@@ -133,9 +66,23 @@ export const getEventById = cache(async (eventId: string) => {
       id: eventId,
     },
   });
-
   return event;
 });
+
+
+
+//GET FEATURED EVENT
+export const getFeaturedEvent = cache(async () => {
+  const result = await db.orm.public.Event
+    .select('id')
+    .where({ isFeatured: true })
+    .first();
+  if (!result) {
+    return null;
+  }
+  return getEventById(result.id);
+})
+export type FeaturedEventCard = Awaited<ReturnType<typeof getFeaturedEvent>>;
 
 // GET EVENT AND PARTICIPANTS
 export const getEventWithParticipationStatus = cache(async (eventId: string) => {
@@ -232,4 +179,5 @@ export async function getEventParticipantsListAction(eventId: string) {
 
   return { success: true, data: event?.registrations || [] };
 }
+
 

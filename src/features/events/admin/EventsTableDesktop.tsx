@@ -2,11 +2,11 @@
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { EventRowActions } from "./EventRowAction";
-import type { EventListItem } from "../dal";
+import type { EventCard } from "../dal";
 import AdminParticipantsModal from "./AdminParticipantsModal";
 
 interface EventsProps {
-    events: EventListItem[];
+    events: EventCard[];
 }
 
 export default function EventsTableDesktop({ events }: EventsProps) {

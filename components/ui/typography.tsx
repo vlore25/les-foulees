@@ -1,37 +1,40 @@
 import * as React from "react"
 import { cn } from "@/src/lib/utils"
 
-export const TypographyH1 = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
-  <h1 ref={ref} className={cn("text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-primary leading-tight", className)} {...props} />
+export const Title1 = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
+  <h1 ref={ref} className={cn("text-2xl sm:text-3xl lg:text-4xl font-black tracking-wide text-primary", className)} {...props} />
 ))
-TypographyH1.displayName = "TypographyH1"
+Title1.displayName = "Title1"
 
-export const TypographyH2 = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
-  <h2 ref={ref} className={cn("text-xl sm:text-2xl font-bold tracking-tight text-slate-800 leading-tight", className)} {...props} />
+export const Title2 = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
+  <h2 ref={ref} className={cn("text-xl sm:text-2xl lg:text-3xl text-title first-letter:uppercase font-semibold tracking-wide", className)} {...props} />
 ))
-TypographyH2.displayName = "TypographyH2"
+Title2.displayName = "Title2"
 
-export const TypographyH3 = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
-  <h3 ref={ref} className={cn("text-lg sm:text-xl font-bold text-slate-800 leading-tight first-letter:uppercase", className)} {...props} />
+export const Title3 = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
+  <h3 ref={ref} className={cn("text-2xl sm:text-3xl lg:text-4xl text-title first-letter:uppercase font-semibold tracking-wide", className)} {...props} />
 ))
-TypographyH3.displayName = "TypographyH3"
+Title3.displayName = "Title3"
 
-export const TypographyH4 = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
-  <h4 ref={ref} className={cn("font-black text-sm italic capitalize", className)} {...props} />
+export const Title4 = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
+  <h4 ref={ref} className={cn("text-lg sm:text-xl lg:text-2xl text-title first-letter:uppercase font-semibold tracking-wide", className)} {...props} />
 ))
-TypographyH4.displayName = "TypographyH4"
+Title4.displayName = "Title4"
 
-export const TypographyP = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn("text-sm text-muted-foreground/90 font-medium leading-relaxed", className)} {...props} />
+export const BodyP = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(({ className, ...props }, ref) => (
+  <p ref={ref} className={cn("sm:text-lg font-medium leading-relaxed", className)} {...props} />
 ))
-TypographyP.displayName = "TypographyP"
+BodyP.displayName = "BodyP"
 
-export const TypographyDetail = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLSpanElement>>(({ className, ...props }, ref) => (
+export const BodyDetail = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<HTMLSpanElement>>(({ className, ...props }, ref) => (
   <span ref={ref} className={cn("text-xs font-semibold text-muted-foreground italic", className)} {...props} />
 ))
-TypographyDetail.displayName = "TypographyDetail"
+BodyDetail.displayName = "BodyDetail"
 
-export const TypographyPageDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(({ className, ...props }, ref) => (
+export const BodyDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(({ className, ...props }, ref) => (
   <p ref={ref} className={cn("text-sm text-muted-foreground font-normal leading-relaxed max-w-3xl", className)} {...props} />
 ))
-TypographyPageDescription.displayName = "TypographyPageDescription"
+BodyDescription.displayName = "BodyDescription"
+
+export const tableDt = "text-sm text-muted-foreground"
+export const tableDd = "text-base font-medium text-foreground"

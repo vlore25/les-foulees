@@ -3,19 +3,20 @@
 "use client";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
-import { EventListItem } from "../dal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, MapPin } from "lucide-react";
+import { Calendar, CalendarX, MapPin } from "lucide-react";
 import Link from "next/link";
 import { cn, getAssetUrl, formatEventType } from "@/src/lib/utils";
 import { TypographyH3, TypographyP, TypographyDetail } from "@/components/ui/typography";
+import EmptyCategory from "@/components/common/feedback/EmptyCategory";
+import { EventCard } from "../dal";
 
 interface EventsProps {
-    events: EventListItem[];
+    events: EventCard[];
 }
 
-export default function EventsCardMobile({ events }: EventsProps) {
+export default function EventsCardList({ events }: EventsProps) {
 
     const [filter, setFilter] = useState<"future" | "past">("future");
 
@@ -60,11 +61,7 @@ export default function EventsCardMobile({ events }: EventsProps) {
             </div>
 
             {filteredEvents.length === 0 ? (
-                <div className="text-center py-16 bg-muted/20 rounded-[2rem] border-2 border-dashed border-muted/50">
-                    <p className="text-muted-foreground font-black uppercase tracking-widest italic opacity-60">
-                        Aucun événement {filter === "future" ? "prévu pour le moment" : "enregistré"}
-                    </p>
-                </div>
+                <EmptyCategory emptyIcon={CalendarX} text="Aucun événement prévu pour le moment" />
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
                     {filteredEvents.map((event) => {
@@ -133,7 +130,8 @@ export default function EventsCardMobile({ events }: EventsProps) {
                         )
                     })}
                 </div>
-            )}
-        </div>
+            )
+            }
+        </div >
     );
 }

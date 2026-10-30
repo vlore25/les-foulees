@@ -1,4 +1,4 @@
-import { User } from '@/prisma/generated/client';
+import { User, Event } from '@/prisma/generated/client';
 import 'server-only'
 
 export type BaseUser = Pick<User, 'id' | 'email' | 'role' | 'name' | 'lastname' | 'profileImageUrl'>
@@ -34,8 +34,8 @@ export type AdminUserDetails = Omit<User, 'password' | 'updatedAt' | 'createdAt'
   createdAt: string;
 };
 
-type RawUserDetails = Pick<User, 
-  'id' | 'name' | 'lastname' | 'phone' | 'email' |'status' | 'profileImageUrl' |
+type RawUserDetails = Pick<User,
+  'id' | 'name' | 'lastname' | 'phone' | 'email' | 'status' | 'profileImageUrl' |
   'showPhoneDirectory' | 'showEmailDirectory' | 'createdAt'
 >;
 
@@ -51,7 +51,7 @@ export async function publicUserDetails(user: RawUserDetails): Promise<PublicUse
     profileImageUrl: user.profileImageUrl,
     phone: user.showPhoneDirectory ? user.phone : null,
     email: user.showEmailDirectory ? user.email : null,
-    createdAt: user.createdAt.toLocaleString('fr-FR', { month: 'long', day: 'numeric', year: 'numeric'})
+    createdAt: user.createdAt.toLocaleString('fr-FR', { month: 'long', day: 'numeric', year: 'numeric' })
   }
 }
 
@@ -75,7 +75,7 @@ export function toAdminList(user: RawAdminList): AdminUserList {
     status: user.status,
     profileImageUrl: user.profileImageUrl,
     role: user.role,
-    createdAt: user.createdAt.toLocaleString('fr-FR', { month: 'long', day: 'numeric', year: 'numeric'})
+    createdAt: user.createdAt.toLocaleString('fr-FR', { month: 'long', day: 'numeric', year: 'numeric' })
   }
 }
 
@@ -101,6 +101,6 @@ export function admindUserDetails(user: RawAdminInput): AdminUserDetails {
     emergencyPhone: user.emergencyPhone,
     role: user.role,
     deactivatedAt: user.deactivatedAt,
-    createdAt: user.createdAt.toLocaleString('fr-FR', { month: 'long', day: 'numeric', year: 'numeric'})
+    createdAt: user.createdAt.toLocaleString('fr-FR', { month: 'long', day: 'numeric', year: 'numeric' })
   }
 }

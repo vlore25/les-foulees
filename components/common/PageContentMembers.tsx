@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { Title2 } from "../ui/title2";
+import { Title2 } from "../ui/typography";
 
 interface PageContentMembersProps {
     title: string;

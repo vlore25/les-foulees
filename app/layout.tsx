@@ -1,7 +1,6 @@
 export const dynamic = 'force-dynamic';
 import type { Metadata } from "next";
-import { Vend_Sans } from 'next/font/google'
-import { Geist_Mono } from "next/font/google";
+import { Figtree, Anton } from "next/font/google";
 import "./globals.css";
 import UserProvider from "@/components/providers/UserProvider";
 import { getCurrentUser } from "@/src/features/users/dal";
@@ -10,16 +9,16 @@ import CookieBanner from "@/components/common/CookieBanner";
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
-const vendSans = Vend_Sans({
-  variable: "--font-vend-sans",
+const figtree = Figtree({
+  variable: "--font-figtree",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-
-  variable: "--font-main",
-  subsets: ["latin"],
+const anton = Anton({
+  variable: "--font-anton",
+  weight: "400"
 });
+
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.lesfouleesavrillaises.fr'),
@@ -83,9 +82,8 @@ export default async function RootLayout({
       <head>
         <script defer src="https://cloud.umami.is/script.js" data-website-id="11646481-f771-40fe-a7d1-74f0f84c541c"></script>
       </head>
-
       <body
-        className={`${vendSans.variable} ${geistMono.variable} antialiased`}
+        className={`${anton.variable} ${figtree.variable} antialiased`}
       >
         <UserProvider user={user}>
           <Toaster />

@@ -5,9 +5,8 @@ import JoinEventButton from "./JointEventButton";
 import { Badge } from "@/components/ui/badge";
 import { getAssetUrl, formatEventType } from "@/src/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Separator } from "@/components/ui/separator";
 import { Quote } from "@/components/ui/quote";
-import { TypographyH1, TypographyH4, TypographyP } from "@/components/ui/typography";
+import { BodyP, Title1, Title4 } from "@/components/ui/typography";
 
 interface EventDetailsProps {
     event: {
@@ -47,7 +46,7 @@ export default function EventDetails({ event }: EventDetailsProps) {
         const distanceLabel = reg.distance || "Général";
         const mealsLabel = reg.meals?.length > 0 ? ` + ${reg.meals.join(", ")}` : "";
         const accLabel = reg.accommodations?.length > 0 ? ` + ${reg.accommodations.join(", ")}` : "";
-        
+
         const finalLabel = `${distanceLabel}${mealsLabel}${accLabel}`;
         if (!acc[finalLabel]) {
             acc[finalLabel] = [];
@@ -69,7 +68,7 @@ export default function EventDetails({ event }: EventDetailsProps) {
 
             {/* Hero Section */}
             <div className="flex flex-col lg:gap-8 xl:gap-12 items-start">
-                
+
                 {/* Image Section */}
                 <div className="lg:col-span-7 xl:col-span-8 w-full order-1">
                     <div className="relative aspect-[16/9] w-full overflow-hidden shadow-lg border bg-muted group">
@@ -84,9 +83,9 @@ export default function EventDetails({ event }: EventDetailsProps) {
                 {/* Main Info Card */}
                 <div className="lg:col-span-5 xl:col-span-4 w-full mt-6 lg:mt-0 space-y-6 order-2 lg:sticky lg:top-8">
                     <div className="space-y-2">
-                        <TypographyH1>
+                        <Title1>
                             {event.title}
-                        </TypographyH1>
+                        </Title1>
 
                         <div className="space-y-1">
                             {/* Date Info */}
@@ -165,46 +164,46 @@ export default function EventDetails({ event }: EventDetailsProps) {
                                                 </button>
                                             </DialogTrigger>
                                             <DialogContent className="sm:max-w-[450px] rounded-md overflow-hidden p-0 gap-0">
-                                            <div className="p-6 text-white">
-                                                <DialogHeader>
-                                                    <DialogTitle className="text-xl font-black tracking-tight border-b">
-                                                        Participants : {event.title.toLowerCase()}
-                                                    </DialogTitle>
-                                                </DialogHeader>
-                                            </div>
-
-                                            <div className="max-h-[60vh] p-6 overflow-y-auto bg-background">
-                                                <div className="flex flex-col gap-8">
-                                                    {Object.entries(groupedRegistrations).map(([distance, regs]) => (
-                                                        <div key={distance} className="space-y-4">
-                                                            <div className="flex items-center justify-between border-b border-primary/10 pb-2">
-                                                                <TypographyH4>{distance.toLowerCase()}</TypographyH4>
-                                                                <Badge variant="secondary" className="font-bold">
-                                                                    {regs.length} {regs.length > 1 ? 'inscrits' : 'inscrit'}
-                                                                </Badge>
-                                                            </div>
-                                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
-                                                                {regs.map((reg) => (
-                                                                    <div key={reg.id} className="text-sm flex items-center gap-2">
-                                                                        <div className="w-1.5 h-1.5 rounded-full bg-primary/40 shrink-0" />
-                                                                        <span className="font-medium flex items-center gap-2">
-                                                                            {reg.user.name} <span className="font-bold capitalize">{reg.user.lastname}</span>
-                                                                            {reg.carpooling && (
-                                                                                <span className="bg-primary/20 text-primary text-[10px] font-medium px-1.5 py-0.5 rounded-sm  text-nowrap" title="Propose un covoiturage">
-                                                                                    Propose covoiturage
-                                                                                </span>
-                                                                            )}
-                                                                        </span>
-                                                                    </div>
-                                                                ))}
-                                                            </div>
-                                                        </div>
-                                                    ))}
+                                                <div className="p-6 text-white">
+                                                    <DialogHeader>
+                                                        <DialogTitle className="text-xl font-black tracking-tight border-b">
+                                                            Participants : {event.title.toLowerCase()}
+                                                        </DialogTitle>
+                                                    </DialogHeader>
                                                 </div>
-                                            </div>
-                                        </DialogContent>
-                                    </Dialog>
-                                )}
+
+                                                <div className="max-h-[60vh] p-6 overflow-y-auto bg-background">
+                                                    <div className="flex flex-col gap-8">
+                                                        {Object.entries(groupedRegistrations).map(([distance, regs]) => (
+                                                            <div key={distance} className="space-y-4">
+                                                                <div className="flex items-center justify-between border-b border-primary/10 pb-2">
+                                                                    <Title4>{distance.toLowerCase()}</Title4>
+                                                                    <Badge variant="secondary" className="font-bold">
+                                                                        {regs.length} {regs.length > 1 ? 'inscrits' : 'inscrit'}
+                                                                    </Badge>
+                                                                </div>
+                                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
+                                                                    {regs.map((reg) => (
+                                                                        <div key={reg.id} className="text-sm flex items-center gap-2">
+                                                                            <div className="w-1.5 h-1.5 rounded-full bg-primary/40 shrink-0" />
+                                                                            <span className="font-medium flex items-center gap-2">
+                                                                                {reg.user.name} <span className="font-bold capitalize">{reg.user.lastname}</span>
+                                                                                {reg.carpooling && (
+                                                                                    <span className="bg-primary/20 text-primary text-[10px] font-medium px-1.5 py-0.5 rounded-sm  text-nowrap" title="Propose un covoiturage">
+                                                                                        Propose covoiturage
+                                                                                    </span>
+                                                                                )}
+                                                                            </span>
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            </DialogContent>
+                                        </Dialog>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -234,7 +233,7 @@ export default function EventDetails({ event }: EventDetailsProps) {
             <div className="pt-4 lg:pt-8 lg:max-w-[58%]">
                 <div className="space-y-6">
                     <Quote>À propos de l'événement</Quote>
-                    <TypographyP className="whitespace-pre-wrap text-foreground text-base">
+                    <BodyP className="whitespace-pre-wrap text-foreground text-base">
                         {event.description ? (
                             event.description.split(/(https?:\/\/[^\s]+|(?:www\.)?[a-zA-Z0-9.-]+\.(?:com|fr|net|org)(?:\/[^\s]*)?)/gi).map((part, i) => {
                                 if (!part) return null;
@@ -250,7 +249,7 @@ export default function EventDetails({ event }: EventDetailsProps) {
                                 return part;
                             })
                         ) : "Aucune description fournie pour cet événement."}
-                    </TypographyP>
+                    </BodyP>
                 </div>
             </div>
         </div>

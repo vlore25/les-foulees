@@ -6,6 +6,8 @@ import Link from "next/link";
 import { Separator } from "@radix-ui/react-separator";
 import Image from "next/image";
 import { assoAdress } from "@/components/const/const";
+import { BodyDescription, Title3, Title4 } from "@/components/ui/typography";
+import CustomLink from "@/components/ui/customlink";
 
 interface Footer2Props {
   className?: string;
@@ -21,17 +23,15 @@ const social = [
 
 const Footer = ({ className }: Footer2Props) => {
   return (
-    <section className={cn("bg-white text-slate-600 border-t border-slate-200 mt-10", className)}>
+    <section className={cn("bg-primary  mt-10", className)}>
       <div className="container max-w-6xl mx-auto px-4">
-
-        <footer className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 py-12 items-start">
-
-          <div className="flex flex-col items-center sm:items-start text-center sm:text-left lg:col-span-2">
+        <footer className="flex flex-col text-center sm:text-start justify-between items-center sm:flex-row py-12 gap-8 sm:items-start">
+          <div className="flex flex-col items-center sm:items-start">
             <FouleesLogo size={100} className="!w-[120px] lg:!w-[150px] mb-2" />
-            <div className="text-sm space-y-1 mt-2 text-slate-500">
-              <p>{assoAdress.street}</p>
-              <p>{assoAdress.codePostal} {assoAdress.city}</p>
-              <p>{assoAdress.region}, {assoAdress.country}</p>
+            <div className="text-sm space-y-1 mt-2 text-primary-foreground">
+              <BodyDescription className="text-primary-foreground">{assoAdress.street}</BodyDescription>
+              <BodyDescription className="text-primary-foreground">{assoAdress.codePostal} {assoAdress.city}</BodyDescription>
+              <BodyDescription className="text-primary-foreground">{assoAdress.region}, {assoAdress.country}</BodyDescription>
             </div>
             <div className="mt-6">
               <Image
@@ -43,56 +43,44 @@ const Footer = ({ className }: Footer2Props) => {
               />
             </div>
           </div>
-
+          {/*LIENS*/}
           <div className="flex flex-col items-center sm:items-start">
-            <h3 className="font-bold text-lg mb-4 text-primary-700">Liens utiles</h3>
-            <ul className="space-y-3 text-sm">
-              {navItems.map((item, i) => (
-                <li key={i} className="hover:text-primary-600 transition-colors">
-                  <Link href={item.href}>{item.title}</Link>
-                </li>
+            <Title4 className="text-primary-foreground">Liens utiles</Title4>
+            <ul className="flex flex-col items-center sm:items-start">
+              {navItems.map((item) => (
+                <CustomLink key={item.title} href={item.href} text={item.title} className="text-primary-foreground text-center" />
               ))}
             </ul>
           </div>
-
+          {/*SOCIAL*/}
           <div className="flex flex-col items-center sm:items-start">
-            <h3 className="font-bold text-lg mb-4 text-primary-700">Nous suivre</h3>
-            <div className="flex gap-2">
+            <Title4 className="text-primary-foreground">Nous suivre</Title4>
+            <ul>
               {social.map((item) => (
-                <Link
-                  key={item.title}
-                  href={item.href}
-                  className="hover:scale-110 transition-transform p-2.5 bg-primary-50 text-primary-600 rounded-full hover:bg-primary-100 hover:text-primary-700"
-                >
-                  {item.icon}
-                </Link>
+                <CustomLink key={item.title} href={item.href} text={item.title} linkIcon={SiFacebook} className="text-primary-foreground" />
               ))}
-            </div>
+            </ul>
           </div>
         </footer>
-
-        <Separator className="bg-slate-200 h-[1px] w-full" />
-
-        <div className="flex flex-col md:flex-row justify-between items-center py-8 gap-6 text-[11px] uppercase tracking-widest text-slate-500">
-
+        {/*SOCIAL*/}
+        <div className="flex flex-col md:flex-row justify-between items-center py-8 gap-6">
           <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            {navItemsFooter.map((item, i) => (
+            {navItemsFooter.map((item) => (
               <Link
-                key={i}
+                key={item.title}
                 href={item.href}
-                className="hover:text-primary-600 transition-colors"
               >
-                {item.title}
+                <BodyDescription className="text-primary-foreground hover:underline">{item.title}</BodyDescription>
               </Link>
             ))}
           </nav>
-
           <div className="flex flex-col md:flex-row items-center gap-x-2 text-center">
-            <p>Copyright © 2026 Les Foulées Avrillaises</p>
+            <BodyDescription className="text-primary-foreground">Copyright © 2026 Les Foulées Avrillaises</BodyDescription>
             <span className="hidden md:inline text-slate-300">|</span>
-            <p>
-              Site par <a href={navItemsFooter2[1].href} className="text-primary-600 font-bold hover:underline">{navItemsFooter2[1].title}</a>
-            </p>
+            <Link href={navItemsFooter2[1].href} className="text-primary-foreground">
+              <BodyDescription className="text-primary-foreground hover:underline">Site par {navItemsFooter2[1].title}</BodyDescription>
+            </Link>
+
           </div>
         </div>
 

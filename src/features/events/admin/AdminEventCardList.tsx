@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react";
-import { EventListItem } from "../dal";
 import { Card } from "@/components/ui/card";
 import { Calendar, MapPin } from "lucide-react";
 import { getAssetUrl, formatEventType } from "@/src/lib/utils";
@@ -11,11 +10,12 @@ import AdminParticipantsModal from "./AdminParticipantsModal";
 import { TypographyH3 } from "@/components/ui/typography";
 import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
+import { EventCard } from "../dal";
 
-export default function AdminEventCardList({ events }: { events: EventListItem[] }) {
+export default function AdminEventCardList({ events }: { events: EventCard[] }) {
     const [search, setSearch] = useState("");
 
-    const filteredEvents = events.filter(event => 
+    const filteredEvents = events.filter(event =>
         event.title.toLowerCase().includes(search.toLowerCase()) ||
         event.location.toLowerCase().includes(search.toLowerCase())
     );
@@ -24,8 +24,8 @@ export default function AdminEventCardList({ events }: { events: EventListItem[]
         <div className="space-y-6">
             <div className="relative max-w-md">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input 
-                    placeholder="Rechercher un événement..." 
+                <Input
+                    placeholder="Rechercher un événement..."
                     className="pl-10 h-10 bg-white border-slate-200 rounded-md"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
@@ -54,13 +54,13 @@ export default function AdminEventCardList({ events }: { events: EventListItem[]
                         <div className="p-4 flex flex-col flex-grow">
                             <div className="flex">
                                 <TypographyH3 className="text-sm leading-tight mb-3 line-clamp-1">
-                                {event.title}
-                            </TypographyH3>
-                            <div>
-                                <EventRowActions eventId={event.id} />
+                                    {event.title}
+                                </TypographyH3>
+                                <div>
+                                    <EventRowActions eventId={event.id} />
+                                </div>
                             </div>
-                            </div>
-                            
+
                             <div className="space-y-1.5 mb-4 text-xs font-medium text-slate-500">
                                 <div className="flex items-center gap-2">
                                     <Calendar size={12} className="text-primary/60 shrink-0" />

@@ -5,6 +5,7 @@ import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
 import { useEffect } from 'react'
 
+
 export default function MapLeaf() {
 
     useEffect(() => {
@@ -16,10 +17,10 @@ export default function MapLeaf() {
     }, []);
 
     return (
-        <MapContainer 
-            center={[47.5007394121694, -0.5936152669960074]} 
-            zoom={14} 
-            scrollWheelZoom={false} 
+        <MapContainer
+            center={[47.5007394121694, -0.5936152669960074]}
+            zoom={14}
+            scrollWheelZoom={false}
             className="h-60 w-full rounded-lg z-0 relative"
         >
             <TileLayer

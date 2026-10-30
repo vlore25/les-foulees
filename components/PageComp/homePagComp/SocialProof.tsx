@@ -1,8 +1,6 @@
-import { Card } from "@/components/ui/card";
-import { Title } from "@/components/ui/title";
+import { BodyP, Title2, Title3 } from "@/components/ui/typography";
 import { getEventsCountCurrentYear } from "@/src/features/events/dal";
 import { getUsersCount } from "@/src/features/users/dal";
-import { cn } from "@/src/lib/utils";
 import { Cake, Calendars, Users } from "lucide-react";
 
 export default async function SocialProof() {
@@ -14,60 +12,46 @@ export default async function SocialProof() {
         {
             number: eventsOfYears,
             text: `Événements en ${new Date().getFullYear()}`,
-            icon: Calendars
+            icon: Calendars,
+            description: "Un calendrier rythmé tout au long de l'année avec des rassemblements, des courses et des moments conviviaux pour se retrouver et relever de nouveaux défis ensemble."
         },
         {
             number: userCount,
             text: "Membres Actifs",
-            icon: Users
+            icon: Users,
+            description: "Une communauté passionnée et soudée de tous niveaux, où l'entraide, le partage et la bonne humeur sont au cœur de chaque sortie."
         },
         {
             number: clubYears,
             text: "Années d'existence",
-            icon: Cake
+            icon: Cake,
+            description: "Plus d'une décennie d'histoire, de passion partagée et d'ancrage local pour faire faire grandir l'association d'année en année."
+
         }
     ];
 
     return (
-        <section className="my-16 max-w-6xl mx-auto px-4">
-            <Title>
+        <section>
+            <Title2 className="mb-3 sm:mb-6 text-muted-foreground">
                 L'association en quelques chiffres
-            </Title>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-10">
-                {socials.map((item, index) => {
+            </Title2>
+            <div className="flex flex-col gap-5">
+                {socials.map((item) => {
                     const IconTag = item.icon;
                     return (
-                        <Card
-                            key={index}
-                            className={cn(
-                                "relative overflow-hidden p-8 shadow-lg border-0",
-                                "rounded-none rounded-tl-[2.5rem] rounded-br-[2.5rem]",
-                                "bg-primary-50 group hover:bg-primary-100 transition-colors duration-500"
-                            )}
-                        >
+                        <article key={item.text} className="flex justify-between">
+                            <div>
+                                <Title3 className="text-primary">{item.number} {item.text}</Title3>
+                                <BodyP>{item.description}</BodyP>
+                            </div>
                             <IconTag
-                                className="absolute -right-4 -bottom-4 w-32 h-32 text-primary-200/40 -rotate-12 group-hover:rotate-0 transition-transform duration-700"
+                                className="w-25 h-25 text-primary-300 -rotate-12 group-hover:rotate-0 transition-transform duration-700 self-center"
                                 aria-hidden="true"
                             />
-
-                            <div className="relative z-10 flex flex-col h-full">
-                                <div className="flex items-center gap-4 mb-2">
-                                    <div className="p-3 bg-primary-500 rounded-tl-lg rounded-br-lg shadow-md">
-                                        <IconTag className="w-6 h-6 text-white" />
-                                    </div>
-                                    <span className="text-5xl font-black text-primary-700 tracking-tighter">
-                                        {item.number}
-                                    </span>
-                                </div>
-
-                                <p className="font-bold text-primary-600 uppercase tracking-wide text-sm sm:text-base italic">
-                                    {item.text}
-                                </p>
-                            </div>
-                        </Card>
-                    );
-                })}
+                        </article>
+                    )
+                })
+                }
             </div>
         </section>
     );

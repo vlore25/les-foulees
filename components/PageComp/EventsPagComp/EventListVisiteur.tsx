@@ -1,16 +1,16 @@
 "use client"
 
 import { useState } from "react";
-import { EventListItem } from "@/src/features/events/dal";
-import { Card } from "@/components/ui/card";
-import { Calendar, MapPin, ChevronRight } from "lucide-react";
-import Link from "next/link";
+import { Calendar, MapPin, } from "lucide-react";
 import { cn, getAssetUrl, formatEventType } from "@/src/lib/utils";
-import { Badge } from "@/components/ui/badge";
+import { EventCard } from "@/src/features/events/dal";
+import { Title3, BodyP, BodyDescription } from "@/components/ui/typography";
+import { dateFormat } from "@/src/lib/utils";
+import CustomLink from "@/components/ui/customlink";
 
-export default function EventListVisitor({ events }: { events: EventListItem[] }) {
+export default function EventListVisitor({ events }: { events: EventCard[] }) {
+
     const [filter, setFilter] = useState<"future" | "past">("future");
-
     const now = new Date();
 
     const futureEventsCount = events.filter(event => {
@@ -25,26 +25,27 @@ export default function EventListVisitor({ events }: { events: EventListItem[] }
 
     return (
         <div className="space-y-12">
-            {/* FILTRES */}
-            <div className="flex justify-center">
-                <div className="inline-flex bg-muted/50 p-1.5 rounded-tl-lg rounded-br-lg border shadow-sm">
+            {/* FILTRE */}
+            <div className="flex">
+                <div className="inline-flex">
                     <button
                         onClick={() => setFilter("future")}
                         className={cn(
-                            "px-6 py-2.5 text-sm font-black uppercase tracking-widest transition-all duration-300",
+                            "px-3 py-2.5 text-sm sm:text-lg transition-all duration-300 font-bold hover:cursor-pointer",
                             filter === "future"
-                                ? "bg-primary text-white shadow-md rounded-tl-lg rounded-br-lg"
+                                ? "bg-primary text-primary-foreground rounded-sm"
                                 : "text-muted-foreground hover:text-primary"
                         )}
                     >
+
                         À venir ({futureEventsCount.length})
                     </button>
                     <button
                         onClick={() => setFilter("past")}
                         className={cn(
-                            "px-6 py-2.5 text-sm font-black uppercase tracking-widest transition-all duration-300",
+                            "px-3 py-2.5 text-sm sm:text-lg transition-all duration-300 font-bold hover:cursor-pointer",
                             filter === "past"
-                                ? "bg-primary text-white shadow-md rounded-tl-lg rounded-br-lg"
+                                ? "bg-primary text-primary-foreground rounded-sm"
                                 : "text-muted-foreground hover:text-primary"
                         )}
                     >
@@ -54,65 +55,14 @@ export default function EventListVisitor({ events }: { events: EventListItem[] }
             </div>
 
             {/* GRILLE DE RÉSULTATS */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
-                {filteredEvents.map((event) => (
-                    <Card
-                        key={event.id}
-                        className="group flex flex-col h-full border-none shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden bg-white rounded-tl-[2.5rem] rounded-br-[2.5rem]"
-                    >
-                        <div className="relative h-60 w-full overflow-hidden">
-                            <img
-                                src={getAssetUrl(event.imgUrl)}
-                                alt={event.title}
-                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent opacity-80" />
-                            
-                            <div className="absolute top-4 left-4">
-                                <Badge className="bg-primary/90 hover:bg-primary backdrop-blur-sm border-none font-bold uppercase tracking-wider text-[10px]">
-                                    {formatEventType(event.type)}
-                                </Badge>
-                            </div>
+            <section>
+                <ul className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-10">
 
-                            <div className="absolute bottom-4 left-6 right-6">
-                                <h3 className="text-xl font-black uppercase text-white leading-tight line-clamp-2 drop-shadow-md">
-                                    {event.title}
-                                </h3>
-                            </div>
-                        </div>
-
-                        <div className="p-6 flex flex-col flex-grow space-y-4">
-                            <div className="space-y-2">
-                                <div className="flex items-center gap-3 text-muted-foreground font-bold text-xs italic">
-                                    <Calendar size={16} className="text-primary shrink-0" />
-                                    <span>
-                                        {event.dateStart ? new Date(event.dateStart).toLocaleDateString('fr-FR', {
-                                            day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris'
-                                        }) : "Date à venir"}
-                                    </span>
-                                </div>
-                                <div className="flex items-center gap-3 text-muted-foreground font-bold text-xs italic">
-                                    <MapPin size={16} className="text-primary shrink-0" />
-                                    <span className="line-clamp-1">{event.location}</span>
-                                </div>
-                            </div>
-
-                            <p className="text-sm text-muted-foreground/90 line-clamp-3 font-medium leading-relaxed italic">
-                                {event.description || "Aucune description disponible."}
-                            </p>
-
-                            <div className="pt-4 mt-auto border-t border-primary/5 flex justify-end">
-                                <Link href={`/evenements/${event.id}`} className="inline-flex items-center gap-2 text-primary font-black uppercase tracking-tighter text-sm group/link">
-                                    <span>En savoir plus</span>
-                                    <div className="p-1.5 rounded-full bg-primary/5 group-hover/link:bg-primary group-hover/link:text-white transition-all">
-                                        <ChevronRight size={18} />
-                                    </div>
-                                </Link>
-                            </div>
-                        </div>
-                    </Card>
-                ))}
-            </div>
+                    {filteredEvents.map((event) => (
+                        <PublicEventCard key={event.id} eventData={event} />
+                    ))}
+                </ul>
+            </section>
 
             {filteredEvents.length === 0 && (
                 <div className="text-center py-24 bg-muted/20 rounded-[3rem] border-2 border-dashed border-muted/50">
@@ -123,4 +73,51 @@ export default function EventListVisitor({ events }: { events: EventListItem[] }
             )}
         </div>
     );
+}
+
+function PublicEventCard({ eventData }: { eventData: EventCard }) {
+    const { id, imgUrl, title, type, dateStart, location, description } = eventData
+    return (
+        <li className="group flex flex-col h-full overflow-hidden">
+            <div className="relative h-60 w-full overflow-hidden rounded-sm">
+                <img
+                    src={getAssetUrl(imgUrl)}
+                    alt={title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/10 to-transparent"></div>
+                <div className="absolute bottom-3 left-3">
+                    <BodyP className="text-muted font-semibold">{formatEventType(type)}</BodyP>
+                    <Title3 className="text-muted">
+                        {title}
+                    </Title3>
+                </div>
+            </div>
+            <div className="py-2 flex flex-col grow space-y-3">
+                <ul>
+                    <li className="flex items-center gap-3">
+                        <Calendar size={20} className="text-primary shrink-0" />
+                        {dateStart ? <time dateTime={dateStart.toString()}>
+                            <BodyP>
+                                {dateFormat(dateStart)}
+                            </BodyP>
+                        </time>
+                            : <BodyP>Date à venir"</BodyP>}
+                    </li>
+                    <li className="flex items-center gap-3">
+                        <MapPin size={20} className="text-primary shrink-0" />
+                        <BodyP>
+                            {location}
+                        </BodyP>
+                    </li>
+                </ul>
+                <BodyDescription className="line-clamp-4">
+                    {description || "Aucune description disponible."}
+                </BodyDescription>
+                <div className="mt-auto flex justify-end">
+                    <CustomLink href={`/evenements/${id}`} text="En savoir plus" className="text-primary" />
+                </div>
+            </div>
+        </li>
+    )
 }

@@ -1,12 +1,12 @@
-import { getAllevents } from "../dal";
-import EventsCardMobile from "./EventsCardMobile";
+import { getAllEvents } from "../dal";
+import EventsCardList from "./EventsCardList";
 
 export default async function EventListPublic() {
-    const events = await getAllevents();
+    const events = await getAllEvents();
 
     return (
         <div>
-            <EventsCardMobile events={events} />
+            <EventsCardList events={events} />
         </div>
 
     );

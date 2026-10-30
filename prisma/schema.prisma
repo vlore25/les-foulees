@@ -83,22 +83,23 @@ enum EventType {
 }
 
 model Event {
-  id             String              @id @default(cuid())
-  title          String
-  imgUrl         String
-  description    String?
-  dateStart      DateTime?
-  dateEnd        DateTime?
-  location       String
-  distances      String[]
-  meals          String[]
-  accommodations String[]
-  type           EventType
-  isFeatured     Boolean             @default(false)
-  visibility     Visibility          @default(PUBLIC)
-  createdAt      DateTime            @default(now())
-  updatedAt      DateTime            @updatedAt
-  registrations  EventRegistration[]
+  id               String              @id @default(cuid())
+  title            String
+  imgUrl           String
+  description      String?
+  dateStart        DateTime?
+  dateEnd          DateTime?
+  location         String
+  distances        String[]
+  meals            String[]
+  accommodations   String[]
+  type             EventType
+  isFeatured       Boolean             @default(false)
+  visibility       Visibility          @default(PUBLIC)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  registrations    EventRegistration[]
+  googlePhotosLink String?
 }
 
 model EventRegistration {
@@ -117,14 +118,12 @@ model EventRegistration {
   @@unique([userId, eventId])
 }
 
-
 model LegalDocs {
   id          String  @id @default(cuid())
   title       String?
   description String?
   Url         String?
 }
-
 
 model Season {
   id                    String       @id @default(cuid())
@@ -177,7 +176,6 @@ model Membership {
 
   @@unique([userId, seasonId])
 }
-
 
 enum PaymentMethod {
   CHECK

@@ -1,18 +1,14 @@
-"use client"
 
 import React from 'react';
 import { Container } from '@/components/ui/Container';
-import { Title } from '@/components/ui/title';
-import { MapPin, Mail, LucideIcon, Phone, Rss } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Quote } from '@/components/ui/quote';
+import { MapPin, Mail, LucideIcon, ArrowUpRight } from 'lucide-react';
 import { ContactForm } from '@/components/PageComp/ContactPagComp/ContactForm';
 import { SiFacebook } from '@icons-pack/react-simple-icons';
-import Link from 'next/link';
+import { BodyP, Title1, Title4 } from '@/components/ui/typography';
+import CustomLink from '@/components/ui/customlink';
+import { MapWrapper } from '@/components/PageComp/ContactPagComp/MapWrapper';
 
-import dynamic from "next/dynamic";
 
-const Map = dynamic(() => import('@/components/PageComp/ContactPagComp/MapLeaf'), { ssr:false });
 
 type ContactDetailItem = {
     icon: LucideIcon;
@@ -36,63 +32,55 @@ const CONTACT_DETAILS: ContactDetailItem[] = [
         icon: Mail,
         title: "Email",
         content: (
-            <p className="text-muted-foreground">
-                <a
-                    href="mailto:contact@lesfouleesavrillaises.fr"
-                    className="hover:text-primary transition-colors underline-offset-4 hover:underline"
-                >
-                    contact@lesfouleesavrillaises.fr
-                </a>
-            </p>
+            <CustomLink
+                href="mailto:contact@lesfouleesavrillaises.fr"
+                text="contact@lesfouleesavrillaises.fr"
+                linkIcon={ArrowUpRight}
+            />
         ),
     },
     {
         icon: SiFacebook,
         title: "Nous suivre",
         content: (
-            <Link
-            href="https://www.facebook.com/groups/1248257145351513/"
-            >
-            Facebook
-            </Link>
+            <CustomLink
+                href="https://www.facebook.com/groups/1248257145351513/"
+                text="Facebook"
+                linkIcon={ArrowUpRight}
+            />
         ),
     },
 ];
 
 
 const ContactInfoRow = ({ item }: { item: ContactDetailItem }) => (
-    <div className="flex items-start space-x-2">
-        <div className="p-3 bg-primary-500 rounded-tl-lg rounded-br-lg shadow-md">
-            <item.icon className="w-5 h-5 text-white" />
-        </div>
+    <div className="flex space-x-2 items-center justify-between sm:justify-start">
         <div>
-            <h3 className="font-semibold text-lg pt-0">{item.title}</h3>
+            <Title4 className='text-primary'>{item.title}</Title4>
             {item.content}
         </div>
+        <item.icon
+            className="w-15 h-15 text-primary-200/80 -rotate-12 group-hover:rotate-0 transition-transform duration-700"
+            aria-hidden="true"
+        />
     </div>
 );
 
-// --- 4. Composant Principal de la Page ---
 export default function ContactPage() {
     return (
         <Container>
             <div className="mb-10 space-y-4">
-                <Title>Contactez-nous</Title>
-                <Quote>
+                <Title1>Contactez-nous</Title1>
+                <BodyP>
                     Que vous soyez débutant ou confirmé, n'hésitez pas à nous contacter pour obtenir plus d'informations sur le club, les entraînements ou les adhésions.
-                </Quote>
+                </BodyP>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                <div className="lg:col-span-1 space-y-6">
-                    <Card >
-                        <CardContent className="py-4 px-4 space-y-6">
-                            {CONTACT_DETAILS.map((detail, index) => (
-                                <ContactInfoRow key={index} item={detail} />
-                            ))}
-                            
-                            <Map />
-                        </CardContent>
-                    </Card>
+                <div className="lg:col-span-1 space-y-8">
+                    {CONTACT_DETAILS.map((detail, index) => (
+                        <ContactInfoRow key={index} item={detail} />
+                    ))}
+                    <MapWrapper />
                 </div>
                 <div className="lg:col-span-2">
                     <ContactForm />

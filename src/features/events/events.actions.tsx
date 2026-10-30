@@ -1,28 +1,13 @@
 'use server'
 
 import { EventType } from "@/prisma/generated/enums";
-import { eventSchema, eventUpdateSchema } from "@/src/lib/definitions";
+import { eventSchema, eventUpdateSchema, type EventFormState } from "@/src/lib/definitions";
 import { saveUploadedFile } from "@/src/lib/file-storage";
 import { prisma } from "@/src/lib/prisma";
 import { verifySession } from "@/src/lib/session";
 import { revalidatePath } from "next/cache";
 import { getEventParticipantsForExport } from "./dal";
 import { getCurrentUser } from "../users/dal";
-
-export type EventFormState = {
-  error?: {
-    title?: string[];
-    dateStart?: string[];
-    dateEnd?: string[];
-    place?: string[];
-    eventtype?: string[];
-    description?: string[];
-    distance?: string[]
-    picture?: string[];
-    participations?: string[]; 
-  };
-  message?: string | null;
-} | undefined;
 
 
 export async function createEvent(state: EventFormState, formData: FormData): Promise<EventFormState> {
@@ -45,7 +30,7 @@ export async function createEvent(state: EventFormState, formData: FormData): Pr
   }
 
 
-  const { title, dateStart, dateEnd, place, eventtype, description, picture, distances, meals, accommodations } = validatedFields.data;
+  const { title, dateStart, dateEnd, location, eventtype, description, picture, distances, meals, accommodations } = validatedFields.data;
 
   const eventTypeRaw = eventtype;
 
@@ -64,7 +49,7 @@ export async function createEvent(state: EventFormState, formData: FormData): Pr
         title: title,
         dateStart: dateStart,
         dateEnd: dateEnd,
-        location: place,
+        location: location,
         type: eventTypeRaw,
         description: description,
         distances: distances || [],
@@ -115,7 +100,7 @@ export async function updateEventAction(
     return { error: validatedFields.error.flatten().fieldErrors };
   }
 
-  const { title, dateStart, dateEnd, place, eventtype, description, picture, distances, meals, accommodations } = validatedFields.data;
+  const { title, dateStart, dateEnd, location, eventtype, description, picture, distances, meals, accommodations } = validatedFields.data;
   const eventTypeRaw = eventtype;
 
   if (!Object.values(EventType).includes(eventTypeRaw as EventType)) {
@@ -127,7 +112,7 @@ export async function updateEventAction(
       title,
       dateStart,
       dateEnd,
-      location: place,
+      location: location,
       type: eventtype as EventType,
       description,
       distances: distances || [],
@@ -141,13 +126,13 @@ export async function updateEventAction(
         "uploads/events",
         title || "event"
       );
-      dataToUpdate.imgUrl = imageUrlPath; 
+      dataToUpdate.imgUrl = imageUrlPath;
     }
 
     await prisma.event.update({
       where: { id: eventId },
       data: dataToUpdate,
-    }); 
+    });
 
     // Gérer les renommages pour les inscriptions existantes
     try {
@@ -296,60 +281,60 @@ export async function leaveEventAction(eventId: string) {
 
 
 export async function exportEventParticipantsAction(eventId: string, targetParticipation?: string) {
-    const user = await getCurrentUser();   
+  const user = await getCurrentUser();
 
-    if (user?.role !== "ADMIN") {
-        return { success: false, message: "Seul un administrateur peut exporter ces données." };
-    }
+  if (user?.role !== "ADMIN") {
+    return { success: false, message: "Seul un administrateur peut exporter ces données." };
+  }
 
 
-    const event = await getEventParticipantsForExport(eventId);
+  const event = await getEventParticipantsForExport(eventId);
 
-    if (!event) {
-        return { success: false, message: "Événement introuvable" };
-    }
+  if (!event) {
+    return { success: false, message: "Événement introuvable" };
+  }
 
-    let registrationsToExport = event.registrations;
-    if (targetParticipation) {
-        registrationsToExport = event.registrations.filter(
-            reg => reg.distance === targetParticipation || reg.meals.includes(targetParticipation) || reg.accommodations.includes(targetParticipation)
-        );
-    }
+  let registrationsToExport = event.registrations;
+  if (targetParticipation) {
+    registrationsToExport = event.registrations.filter(
+      reg => reg.distance === targetParticipation || reg.meals.includes(targetParticipation) || reg.accommodations.includes(targetParticipation)
+    );
+  }
 
-    if (registrationsToExport.length === 0) {
-        return { success: false, message: "Aucun participant avec cette option." };
-    }
+  if (registrationsToExport.length === 0) {
+    return { success: false, message: "Aucun participant avec cette option." };
+  }
 
-    const csvHeader = "Nom;Prénom;Email;Téléphone;Distance;Repas;Hébergement;Covoiturage\n";
-    
-    const csvRows = registrationsToExport.map(reg => {
-        const lastname = reg.user.lastname.replace(/;/g, ' ');
-        const name = reg.user.name.replace(/;/g, ' ');
-        const email = reg.user.email.replace(/;/g, ' ');
-        const phone = reg.user.phone?.replace(/;/g, ' ') || "";
-        const distanceStr = reg.distance || "Général";
-        const mealsStr = reg.meals.length > 0 ? reg.meals.join(", ") : "Aucun";
-        const accStr = reg.accommodations.length > 0 ? reg.accommodations.join(", ") : "Aucun";
-        const carpoolingStatus = reg.carpooling ? "Oui" : "Non";
-        
-        return `${lastname};${name};${email};${phone};${distanceStr};${mealsStr};${accStr};${carpoolingStatus}`;
-    }).join("\n");
+  const csvHeader = "Nom;Prénom;Email;Téléphone;Distance;Repas;Hébergement;Covoiturage\n";
 
-    return { 
-        success: true, 
-        csv: csvHeader + csvRows, 
-        title: event.title 
-    };
+  const csvRows = registrationsToExport.map(reg => {
+    const lastname = reg.user.lastname.replace(/;/g, ' ');
+    const name = reg.user.name.replace(/;/g, ' ');
+    const email = reg.user.email.replace(/;/g, ' ');
+    const phone = reg.user.phone?.replace(/;/g, ' ') || "";
+    const distanceStr = reg.distance || "Général";
+    const mealsStr = reg.meals.length > 0 ? reg.meals.join(", ") : "Aucun";
+    const accStr = reg.accommodations.length > 0 ? reg.accommodations.join(", ") : "Aucun";
+    const carpoolingStatus = reg.carpooling ? "Oui" : "Non";
+
+    return `${lastname};${name};${email};${phone};${distanceStr};${mealsStr};${accStr};${carpoolingStatus}`;
+  }).join("\n");
+
+  return {
+    success: true,
+    csv: csvHeader + csvRows,
+    title: event.title
+  };
 }
 
 export async function fetchEventParticipantsAction(eventId: string) {
-    const user = await getCurrentUser()
-    
-    if (user?.role !== 'ADMIN') {
-        return { success: false, data: [] }; 
-    }
+  const user = await getCurrentUser()
 
-    const event = await getEventParticipantsForExport(eventId);
+  if (user?.role !== 'ADMIN') {
+    return { success: false, data: [] };
+  }
 
-    return { success: true, data: event?.registrations || [] };
+  const event = await getEventParticipantsForExport(eventId);
+
+  return { success: true, data: event?.registrations || [] };
 }
