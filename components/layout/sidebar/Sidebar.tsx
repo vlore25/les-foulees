@@ -17,23 +17,17 @@ export async function SidebarApp({ type }: SidebarAppProps) {
       <SidebarHeader className="sm:mx-auto">
         <FouleesLogo
           size={100}
-          className="!w-[90px] lg:!w-[100px] self-center"
+          className="w-22.5! lg:w-25! self-center"
         />
-        
       </SidebarHeader>
-      
+      <SidebarMenu className="p-2">
+        <SidebarMenuItem>
+          <SidebarMenuButton asChild>
+            <UserCard />
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
       <SidebarNav type={type} isAdmin={isAdmin} />
-
-      <SidebarFooter className="mb-3">
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild>
-              <UserCard />
-              {/*<LogoutButton />*/}
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
     </Sidebar>
   )
 }

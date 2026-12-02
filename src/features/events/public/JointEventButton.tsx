@@ -16,9 +16,11 @@ import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
 
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { BodyDescription, BodyP, Title3, Title4 } from "@/components/ui/typography";
 
 interface JoinButtonProps {
   eventId: string;
+  dateStart?: Date | null;
   eventType?: string;
   isParticipant: boolean;
   distances?: string[];
@@ -31,6 +33,7 @@ interface JoinButtonProps {
 
 export default function JoinEventButton({
   eventId,
+  dateStart,
   eventType,
   isParticipant,
   distances = [],
@@ -47,6 +50,12 @@ export default function JoinEventButton({
   const [selectedAccommodations, setSelectedAccommodations] = useState<string[]>([]);
   const [carpooling, setCarpooling] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  yesterday.setHours(0, 0, 0, 0);
+
+  const isClosed = dateStart ? new Date(dateStart) < yesterday : false;
 
   const isRace = eventType === "TRAIL" || eventType === "COURSE_ROUTE";
 
@@ -89,11 +98,28 @@ export default function JoinEventButton({
     );
   };
 
+  if (isClosed) {
+    return (
+      <div className="flex flex-col gap-2">
+        <Button disabled variant="outline" className="w-full lg:w-auto opacity-70 cursor-not-allowed">
+          Inscriptions closes
+        </Button>
+        {isParticipant && (
+          <div className="flex flex-col text-xs text-muted-foreground mt-2">
+            <p className="font-semibold text-foreground/80">Vous avez participé à cet événement</p>
+            {userDistance && <p>Participation : <span className="font-medium">{userDistance}</span></p>}
+            {userMeals.length > 0 && <p>Repas : <span className="font-medium">{userMeals.join(", ")}</span></p>}
+            {userAccommodations.length > 0 && <p>Hébergement : <span className="font-medium">{userAccommodations.join(", ")}</span></p>}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   if (isParticipant) {
     return (
-      <div className="flex flex-col gap-2 items-center lg:items-start">
+      <div className="flex flex-col gap-2 ">
         <Button
-          className="lg:w-50 w-full rounded-full"
           onClick={handleLeave}
           disabled={isPending}
           variant="outline"
@@ -112,29 +138,28 @@ export default function JoinEventButton({
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen} >
       <DialogTrigger asChild>
-        <Button className="w-full lg:w-auto font-bold tracking-wider">
+        <Button className="w-full lg:w-auto">
           S'inscrire à l'événement
         </Button>
       </DialogTrigger>
-      <DialogContent className="m:max-w-[500px] max-h-[90vh] flex flex-col overflow-hidden">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="text-xl font-black border-b border-primary/10 pb-4">
+          <DialogTitle>
             Inscription à l'événement
           </DialogTitle>
         </DialogHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto space-y-6 pr-5">
-          <div className="space-y-6 py-4">
+        <div className="min-h-0 flex-1 overflow-y-auto space-y-4 pt-2 pb-4 px-2">
+          <div className="space-y-2">
             {isRace && (
-              <div className="bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-md text-sm leading-relaxed">
-                <strong>Attention cette étape ne vous inscrit pas à la course !</strong><br />
-                Votre démarche ici permet uniquement d'informer les autres membres du club de votre présence (pour s'organiser, covoiturer, etc.).<br />
+              <BodyDescription>
+                Votre démarche ici permet uniquement d'informer les autres membres du club de votre présence.<br />
                 Pour valider votre vraie inscription à l'épreuve : Veuillez utiliser le lien officiel présent dans le descriptif de l'événement.
-              </div>
+              </BodyDescription>
             )}
 
             {distances.length > 0 && (
-              <div className="space-y-4">
-                <h4 className="text-sm font-semibold text-muted-foreground">Distance / Rôle</h4>
+              <div className="space-y-2">
+                <Title4 className="text-muted-foreground">Distance / Rôle</Title4>
                 <RadioGroup value={selectedDistance || ""} onValueChange={setSelectedDistance}>
                   {distances.map((dist) => (
                     <div key={dist} className="flex items-center space-x-2">
@@ -149,8 +174,8 @@ export default function JoinEventButton({
             )}
 
             {meals.length > 0 && (
-              <div className="space-y-4">
-                <h4 className="text-sm font-semibold text-muted-foreground">Repas</h4>
+              <div className="space-y-2">
+                <Title4 className="text-muted-foreground">Repas</Title4>
                 {meals.map((meal) => (
                   <div key={meal} className="flex items-center space-x-2">
                     <Checkbox
@@ -167,8 +192,8 @@ export default function JoinEventButton({
             )}
 
             {accommodations.length > 0 && (
-              <div className="space-y-4">
-                <h4 className="text-sm font-semibold text-muted-foreground">Hébergement</h4>
+              <div className="space-y-2">
+                <Title4 className="text-muted-foreground">Hébergement</Title4>
                 {accommodations.map((acc) => (
                   <div key={acc} className="flex items-center space-x-2">
                     <Checkbox
@@ -190,9 +215,9 @@ export default function JoinEventButton({
                 checked={carpooling}
                 onCheckedChange={setCarpooling}
               />
-              <Label htmlFor="carpooling-switch">
+              <BodyDescription>
                 Je propose un covoiturage
-              </Label>
+              </BodyDescription>
             </div>
 
             <Button className="w-full mt-4" onClick={handleJoin} disabled={isPending || (distances.length > 0 && !selectedDistance)}>

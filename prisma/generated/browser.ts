@@ -38,6 +38,11 @@ export type PasswordResetToken = Prisma.PasswordResetTokenModel
  */
 export type Event = Prisma.EventModel
 /**
+ * Model EventPublicPhotos
+ * 
+ */
+export type EventPublicPhotos = Prisma.EventPublicPhotosModel
+/**
  * Model EventRegistration
  * 
  */

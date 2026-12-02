@@ -401,6 +401,7 @@ export const ModelName = {
   Invitation: 'Invitation',
   PasswordResetToken: 'PasswordResetToken',
   Event: 'Event',
+  EventPublicPhotos: 'EventPublicPhotos',
   EventRegistration: 'EventRegistration',
   LegalDocs: 'LegalDocs',
   Season: 'Season',
@@ -423,7 +424,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "invitation" | "passwordResetToken" | "event" | "eventRegistration" | "legalDocs" | "season" | "membership" | "payment" | "siteConfig" | "trainingSchedule"
+    modelProps: "user" | "invitation" | "passwordResetToken" | "event" | "eventPublicPhotos" | "eventRegistration" | "legalDocs" | "season" | "membership" | "payment" | "siteConfig" | "trainingSchedule"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -720,6 +721,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.EventCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.EventCountAggregateOutputType> | number
+        }
+      }
+    }
+    EventPublicPhotos: {
+      payload: Prisma.$EventPublicPhotosPayload<ExtArgs>
+      fields: Prisma.EventPublicPhotosFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EventPublicPhotosFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventPublicPhotosPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EventPublicPhotosFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventPublicPhotosPayload>
+        }
+        findFirst: {
+          args: Prisma.EventPublicPhotosFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventPublicPhotosPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EventPublicPhotosFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventPublicPhotosPayload>
+        }
+        findMany: {
+          args: Prisma.EventPublicPhotosFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventPublicPhotosPayload>[]
+        }
+        create: {
+          args: Prisma.EventPublicPhotosCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventPublicPhotosPayload>
+        }
+        createMany: {
+          args: Prisma.EventPublicPhotosCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EventPublicPhotosCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventPublicPhotosPayload>[]
+        }
+        delete: {
+          args: Prisma.EventPublicPhotosDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventPublicPhotosPayload>
+        }
+        update: {
+          args: Prisma.EventPublicPhotosUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventPublicPhotosPayload>
+        }
+        deleteMany: {
+          args: Prisma.EventPublicPhotosDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EventPublicPhotosUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EventPublicPhotosUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventPublicPhotosPayload>[]
+        }
+        upsert: {
+          args: Prisma.EventPublicPhotosUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EventPublicPhotosPayload>
+        }
+        aggregate: {
+          args: Prisma.EventPublicPhotosAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEventPublicPhotos>
+        }
+        groupBy: {
+          args: Prisma.EventPublicPhotosGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventPublicPhotosGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EventPublicPhotosCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EventPublicPhotosCountAggregateOutputType> | number
         }
       }
     }
@@ -1344,10 +1419,20 @@ export const EventScalarFieldEnum = {
   isFeatured: 'isFeatured',
   visibility: 'visibility',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  googlePhotosLink: 'googlePhotosLink'
 } as const
 
 export type EventScalarFieldEnum = (typeof EventScalarFieldEnum)[keyof typeof EventScalarFieldEnum]
+
+
+export const EventPublicPhotosScalarFieldEnum = {
+  id: 'id',
+  imgUrl: 'imgUrl',
+  eventId: 'eventId'
+} as const
+
+export type EventPublicPhotosScalarFieldEnum = (typeof EventPublicPhotosScalarFieldEnum)[keyof typeof EventPublicPhotosScalarFieldEnum]
 
 
 export const EventRegistrationScalarFieldEnum = {
@@ -1822,6 +1907,7 @@ export type GlobalOmitConfig = {
   invitation?: Prisma.InvitationOmit
   passwordResetToken?: Prisma.PasswordResetTokenOmit
   event?: Prisma.EventOmit
+  eventPublicPhotos?: Prisma.EventPublicPhotosOmit
   eventRegistration?: Prisma.EventRegistrationOmit
   legalDocs?: Prisma.LegalDocsOmit
   season?: Prisma.SeasonOmit

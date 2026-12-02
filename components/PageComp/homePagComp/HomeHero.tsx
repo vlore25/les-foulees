@@ -35,7 +35,7 @@ export default async function HomeHero() {
                                 Association de course à pied
                             </div>
 
-                            <h1 className="text-5xl lg:text-9xl font-black text-white uppercase italic leading-[0.85] tracking-tighter">
+                            <h1 className="text-5xl lg:text-8xl font-black text-white uppercase italic tracking-wide">
                                 Les Foulées <br />
                                 <span className="text-primary-400">Avrillaises</span>
                             </h1>

@@ -1,5 +1,6 @@
 import { prisma } from "@/src/lib/prisma";
 import { ManualMembershipForm } from "@/src/features/membership/admin/ManualMembershipForm";
+import PageContentAdmin from "@/components/common/PageContentAdmin";
 
 export default async function NouveauAdherantPage() {
 
@@ -17,8 +18,8 @@ export default async function NouveauAdherantPage() {
     });
 
     return (
-        <div className="py-6 px-4 sm:px-6 lg:px-8">
+        <PageContentAdmin title="Nouvelle Adhésion" returnName="aux adhésions" returnUrl="/adherants">
             <ManualMembershipForm seasons={seasons} />
-        </div>
+        </PageContentAdmin>
     );
 }

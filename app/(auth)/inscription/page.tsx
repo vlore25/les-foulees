@@ -1,4 +1,4 @@
-import { InscriptionFeature } from "@/src/features/auth/components/Registration";
+import { InscriptionFeature } from "@/src/features/auth/components/InscriptionFeature";
 import { getSession } from "@/src/lib/session";
 import { redirect } from "next/navigation";
 
@@ -6,7 +6,7 @@ type Params = Promise<{ token?: string }>;
 
 export default async function InscriptionPage({ searchParams }: { searchParams: Params }) {
     const session = await getSession();
-    
+
     if (session?.isAuth) {
         redirect('/espace-membre/annuaire');
     }
@@ -14,8 +14,6 @@ export default async function InscriptionPage({ searchParams }: { searchParams: 
     const params = await searchParams;
 
     return (
-        <main className="mx-auto h-full my-10">
-            <InscriptionFeature token={params.token}/>
-        </main>
+        <InscriptionFeature token={params.token} />
     );
 }

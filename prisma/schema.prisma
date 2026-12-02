@@ -100,6 +100,14 @@ model Event {
   updatedAt        DateTime            @updatedAt
   registrations    EventRegistration[]
   googlePhotosLink String?
+  publicPhotos     EventPublicPhotos[]
+}
+
+model EventPublicPhotos {
+  id      String @id @default(cuid())
+  imgUrl  String
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
 }
 
 model EventRegistration {

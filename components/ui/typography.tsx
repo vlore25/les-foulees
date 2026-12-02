@@ -7,17 +7,17 @@ export const Title1 = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<
 Title1.displayName = "Title1"
 
 export const Title2 = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
-  <h2 ref={ref} className={cn("text-xl sm:text-2xl lg:text-3xl text-title first-letter:uppercase font-semibold tracking-wide", className)} {...props} />
+  <h2 ref={ref} className={cn("text-xl sm:text-2xl lg:text-3xl text-primary first-letter:uppercase font-extralight tracking-wide", className)} {...props} />
 ))
 Title2.displayName = "Title2"
 
 export const Title3 = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
-  <h3 ref={ref} className={cn("text-2xl sm:text-3xl lg:text-4xl text-title first-letter:uppercase font-semibold tracking-wide", className)} {...props} />
+  <h3 ref={ref} className={cn("text-2xl sm:text-3xl lg:text-4xl text-title first-letter:uppercase font-extralight tracking-wide", className)} {...props} />
 ))
 Title3.displayName = "Title3"
 
 export const Title4 = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTMLHeadingElement>>(({ className, ...props }, ref) => (
-  <h4 ref={ref} className={cn("text-lg sm:text-xl lg:text-2xl text-title first-letter:uppercase font-semibold tracking-wide", className)} {...props} />
+  <h4 ref={ref} className={cn("text-lg sm:text-xl lg:text-2xl text-title first-letter:uppercase font-extralight tracking-wide ", className)} {...props} />
 ))
 Title4.displayName = "Title4"
 

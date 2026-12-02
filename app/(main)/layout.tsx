@@ -5,13 +5,13 @@ import { verifySession } from "@/src/lib/session";
 
 export default async function MainGroupLayout({ children }: { children: React.ReactNode }) {
   await verifySession();
-  
+
   return (
     <SidebarProvider>
       <SidebarApp type="USER" />
-      <div className="min-h-screen w-full bg-background font-sans antialiased">
+      <div className="min-h-screen bg-background w-full font-sans antialiased">
         <HeaderUser />
-        <main className="px-2 md:p-2 lg:p-4 lg:px-10 max-w-6xl mb-20">
+        <main className="bg-background px-2 md:p-2 lg:p-4 lg:px-10 max-w-6xl mb-20">
           {children}
         </main>
       </div>

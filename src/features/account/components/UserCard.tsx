@@ -4,7 +4,7 @@
 import { useUser } from "@/components/providers/UserProvider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { ChevronsUpDown } from "lucide-react";
+import { ChevronDown, ChevronsDown, ChevronsUpDown } from "lucide-react";
 import LogoutButton from "../../auth/components/buttons/LogoutButton";
 import { getAssetUrl } from "@/src/lib/utils";
 import { UserName } from "@/components/ui/user-name";
@@ -36,7 +36,7 @@ export default function UserCard() {
                         </div>
                         <p className="text-xs lowercase">{user.email}</p>
                     </div>
-                    <ChevronsUpDown className="ml-auto" />
+                    <ChevronDown className="ml-auto" />
                 </div>
             </DropdownMenuTrigger>
             <DropdownMenuContent>

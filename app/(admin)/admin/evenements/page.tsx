@@ -1,26 +1,26 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Title2 } from "@/components/ui/title2";
-import EventList from "@/src/features/events/admin/EventList";
+import { Title2 } from "@/components/ui/typography";
+import EventList from "@/src/features/events/admin/event-list/EventList";
 import EventForm from "@/src/features/events/admin/forms/EventForm";
 
 export default function eventsPage() {
 
     const tabsContent = [
-            {
-                name: "Événements",
-                value: 'events',
-                content: (
-                    <EventList />
-                )
-            },
-            {
-                name: 'Nouveau événement',
-                value: 'event-add',
-                content: (
-                    <EventForm />
-                )
-            },
-        ]
+        {
+            name: "Événements",
+            value: 'events',
+            content: (
+                <EventList />
+            )
+        },
+        {
+            name: 'Nouvel événement',
+            value: 'event-add',
+            content: (
+                <EventForm />
+            )
+        },
+    ]
 
     return (
         <div className='flex flex-col space-y-4 w-full'>

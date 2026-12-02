@@ -1,4 +1,4 @@
-import { Banknote, BookUser, Calendar, Calendars, ClipboardClock, FileText, LucideIcon, PersonStanding, Users, UserSquare, UserStar, Settings } from "lucide-react"
+import { Banknote, BookUser, Calendar, Calendars, ClipboardClock, FileText, LucideIcon, PersonStanding, Users, UserSquare, UserStar, Settings, Image } from "lucide-react"
 
 export interface NavItem {
   title: string;
@@ -7,7 +7,7 @@ export interface NavItem {
 }
 
 export interface NavSection {
-  label: string;      
+  label: string;
   items: NavItem[];
   adminOnly?: boolean;
 }
@@ -29,7 +29,7 @@ export const ItemsNavAdmin: NavSection[] = [
   {
     label: "Navigation",
     items: [
-      {title: "Espace membres", url: "/espace-membre/annuaire", icon: PersonStanding}
+      { title: "Espace membres", url: "/espace-membre/annuaire", icon: PersonStanding }
     ]
   }
 ]
@@ -41,6 +41,7 @@ export const ItemsNavUser: NavSection[] = [
     items: [
       { title: "Annuaire des membres", url: "/espace-membre/annuaire", icon: Users },
       { title: "Événements", url: "/espace-membre/evenements", icon: Calendar },
+      { title: "Galerie de photos", url: "/espace-membre/galerie", icon: Image },
       { title: "Documents", url: "/espace-membre/documents", icon: FileText },
     ]
   },
@@ -55,7 +56,7 @@ export const ItemsNavUser: NavSection[] = [
     label: "Administration",
     adminOnly: true,
     items: [
-      { title: "Espace administration", url: "/admin/utilisateurs", icon: UserStar},
+      { title: "Espace administration", url: "/admin/utilisateurs", icon: UserStar },
     ]
   }
 ]

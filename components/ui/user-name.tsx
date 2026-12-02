@@ -1,5 +1,6 @@
 import * as React from "react"
 import { cn } from "@/src/lib/utils"
+import { BodyP } from "./typography";
 
 interface UserNameProps extends React.HTMLAttributes<HTMLSpanElement> {
   name?: string | null
@@ -8,11 +9,11 @@ interface UserNameProps extends React.HTMLAttributes<HTMLSpanElement> {
 
 export function UserName({ name, lastname, className, ...props }: UserNameProps) {
   if (!name && !lastname) return null;
-  
+
   return (
     <span className={cn("inline-flex items-center gap-1.5", className)} {...props}>
-      {name && <span className="font-normal capitalize">{name}</span>}
-      {lastname && <span className="font-semibold uppercase">{lastname}</span>}
+      {name && <BodyP className="font-normal capitalize">{name}</BodyP>}
+      {lastname && <BodyP className="font-semibold uppercase">{lastname}</BodyP>}
     </span>
   )
 }

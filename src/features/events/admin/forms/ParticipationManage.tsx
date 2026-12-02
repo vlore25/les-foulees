@@ -7,20 +7,22 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/Label";
 import { X, Plus, Pencil, Check } from "lucide-react";
 
-export default function DynamicListManager({ 
-    initialItems = [], 
-    name, 
-    label, 
-    placeholder 
-}: { 
-    initialItems?: string[], 
-    name: string, 
-    label: string, 
-    placeholder: string 
+export default function DynamicListManager({
+    initialItems = [],
+    name,
+    label,
+    placeholder,
+    onChange
+}: {
+    initialItems?: string[],
+    name: string,
+    label?: string,
+    placeholder: string,
+    onChange?: () => void
 }) {
     const [items, setItems] = useState<string[]>(initialItems);
     const [inputValue, setInputValue] = useState("");
-    const [renames, setRenames] = useState<{old: string, new: string}[]>([]);
+    const [renames, setRenames] = useState<{ old: string, new: string }[]>([]);
     const [editingIndex, setEditingIndex] = useState<number | null>(null);
     const [editValue, setEditValue] = useState("");
 
@@ -28,12 +30,14 @@ export default function DynamicListManager({
         const value = inputValue.trim();
         if (value && !items.includes(value)) {
             setItems([...items, value]);
-            setInputValue(""); // On vide l'input après l'ajout
+            setInputValue("");
+            if (onChange) onChange();
         }
     };
 
     const removeItem = (indexToRemove: number) => {
         setItems(items.filter((_, index) => index !== indexToRemove));
+        if (onChange) onChange();
     };
 
     const startEdit = (index: number) => {
@@ -44,17 +48,16 @@ export default function DynamicListManager({
     const saveEdit = (index: number) => {
         const newValue = editValue.trim();
         const oldValue = items[index];
-        
+
         if (newValue && newValue !== oldValue) {
-            // Si la nouvelle valeur n'existe pas déjà
+
             if (!items.includes(newValue)) {
                 const newItems = [...items];
                 newItems[index] = newValue;
                 setItems(newItems);
-                
-                // Track le rename uniquement si c'est une option qui existait déjà (initialItems)
-                // ou on le track de toute façon pour la base de données
+
                 setRenames([...renames, { old: oldValue, new: newValue }]);
+                if (onChange) onChange();
             }
         }
         setEditingIndex(null);
@@ -62,29 +65,28 @@ export default function DynamicListManager({
 
     return (
         <div className="space-y-4">
-            <Label>{label}</Label>
-            
-            <div className="flex gap-2">
+            {label && <Label>{label}</Label>}
+
+            <div className="">
                 <div className="relative flex-1">
                     <Input
                         value={inputValue}
                         onChange={(e) => setInputValue(e.target.value)}
                         placeholder={placeholder}
-                        className="bg-background pr-20"
+                        className="pr-20"
                     />
-                    {/* On affiche le bouton "Ajouter" uniquement si l'admin écrit */}
-                    {inputValue.trim() !== "" && (
-                        <Button 
-                            type="button"
-                            size="sm"
-                            onClick={handleAdd}
-                            className="absolute right-1 top-1 h-8 px-2 flex items-center gap-1"
-                        >
-                            <Plus size={14} />
-                            Ajouter {inputValue}
-                        </Button>
-                    )}
                 </div>
+                {inputValue.trim() !== "" && (
+                    <Button
+                        type="button"
+                        size="sm"
+                        onClick={handleAdd}
+                        className="flex items-center gap-1"
+                    >
+                        <Plus size={14} />
+                        Ajouter
+                    </Button>
+                )}
             </div>
 
             <input type="hidden" name={`${name}_renames`} value={JSON.stringify(renames)} />
@@ -99,7 +101,7 @@ export default function DynamicListManager({
                         <input type="hidden" name={name} value={item} />
                         {editingIndex === index ? (
                             <div className="flex items-center gap-1 bg-secondary rounded-full px-2 py-1">
-                                <Input 
+                                <Input
                                     value={editValue}
                                     onChange={(e) => setEditValue(e.target.value)}
                                     className="h-6 w-24 text-xs px-2 py-0"
@@ -116,16 +118,16 @@ export default function DynamicListManager({
                         ) : (
                             <Badge variant="secondary" className="pl-2 pr-1 py-1 flex items-center gap-1">
                                 {item}
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     onClick={() => startEdit(index)}
                                     className="ml-2 hover:text-primary transition-colors"
                                     title="Modifier"
                                 >
                                     <Pencil size={12} />
                                 </button>
-                                <button 
-                                    type="button" 
+                                <button
+                                    type="button"
                                     onClick={() => removeItem(index)}
                                     className="ml-1 hover:text-destructive transition-colors"
                                     title="Supprimer"

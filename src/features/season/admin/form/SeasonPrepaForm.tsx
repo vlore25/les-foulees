@@ -1,14 +1,13 @@
 "use client"
 
-import ErrorBox from "@/components/common/feedback/ErrorBox";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/Label";
-import { CalendarPlus } from "lucide-react";
-import { useActionState, useRef } from "react";
-import { generateNextSeason } from "../../season.actions";
-import { NextSeasonResponse } from "../../dal";
+import { useActionState, useEffect, useRef, type ComponentProps } from "react"
+import { toast } from "sonner"
+import { Loader2 } from "lucide-react"
+import ErrorBox from "@/components/common/feedback/ErrorBox"
+import { Button } from "@/components/ui/button"
+import { Field, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { BodyDescription, Title3, Title4 } from "@/components/ui/typography"
 import {
     AlertDialog,
     AlertDialogAction,
@@ -20,116 +19,145 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import { generateNextSeason } from "../../season.actions"
+import { NextSeasonResponse } from "../../dal"
 
 interface SeasonPrepaFormProps {
-  preview: NextSeasonResponse | null; 
+    preview: NextSeasonResponse | null
 }
 
-export default function SeasonPrepaForm({preview}: SeasonPrepaFormProps) {
-    const [state, action, pending] = useActionState(generateNextSeason, undefined);
-    const formRef = useRef<HTMLFormElement>(null);
+// --- COMPOSANT PRINCIPAL ---
+export default function SeasonPrepaForm({ preview }: SeasonPrepaFormProps) {
+    const [state, action, pending] = useActionState(generateNextSeason, undefined)
+    const formRef = useRef<HTMLFormElement>(null)
 
-    const startDateObj = preview?.data?.startDate ? (typeof preview.data.startDate === 'string' ? new Date(preview.data.startDate) : preview.data.startDate) : null;
-    const endDateObj = preview?.data?.endDate ? (typeof preview.data.endDate === 'string' ? new Date(preview.data.endDate) : preview.data.endDate) : null;
+    useEffect(() => {
+        if (!state) return
+
+        if (state.success) {
+            toast.success(state.message)
+        } else {
+            toast.error(state.message || "Veuillez corriger les erreurs")
+        }
+    }, [state])
+
+    if (!preview?.success || !preview.data) {
+        return <ErrorBox error="Erreur chargement prévisions." />
+    }
+
+    const { name, startDate, endDate, prices } = preview.data
+    const start = startDate ? new Date(startDate) : null
+    const end = endDate ? new Date(endDate) : null
 
     return (
-        <Card className="border-slate-200 bg-white rounded-xl shadow-sm py-4">
-            <CardHeader className="pb-3">
-                <CardTitle className="text-base font-bold flex items-center gap-2 text-slate-800">
-                    <CalendarPlus className="w-5 h-5 text-primary" />
-                    Préparer la saison prochaine
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
-                {preview && preview.success && preview.data ? (
-                    <form ref={formRef} action={action} className="space-y-4">
+        <form ref={formRef} action={action} className="space-y-4 max-w-4xl pb-10" noValidate>
+            {/* EN-TÊTE */}
+            <div className="space-y-4">
+                <Title4 className="text-muted-foreground">Préparer la prochaine saison</Title4>
+                <div>
+                    <Title4>Saison {name}</Title4>
+                    <BodyDescription>Le nom et les dates sont calculés automatiquement.</BodyDescription>
+                </div>
 
-                        {/* --- MODIFICATION ICI : NOM AUTOMATIQUE --- */}
-                        <div className="space-y-3">
-                            <div>
-                                <Label>Nouvelle Saison</Label>
-                                {/* Affichage visuel du nom calculé */}
-                                <div className="text-2xl font-bold text-slate-800 mt-1">
-                                    {preview.data.name}
-                                </div>
-                                {/* Champ caché pour envoyer la donnée au serveur */}
-                                <input type="hidden" name="name" value={preview.data.name} />
-                            </div>
+            </div>
 
-                            <div className="grid grid-cols-2 gap-3">
-                                <div>
-                                    <Label>Date de début</Label>
-                                    <div className="border border-slate-200 px-3 py-2 bg-slate-50/50 text-slate-700 rounded-md text-sm font-semibold mt-1">
-                                        {startDateObj ? startDateObj.toLocaleDateString("fr-FR") : ""}
-                                    </div>
-                                    {startDateObj && (
-                                        <input type="hidden" name="startDate" value={startDateObj.toISOString().split('T')[0]} />
-                                    )}
-                                </div>
-                                <div>
-                                    <Label>Date de fin</Label>
-                                    <div className="border border-slate-200 px-3 py-2 bg-slate-50/50 text-slate-700 rounded-md text-sm font-semibold mt-1">
-                                        {endDateObj ? endDateObj.toLocaleDateString("fr-FR") : ""}
-                                    </div>
-                                    {endDateObj && (
-                                        <input type="hidden" name="endDate" value={endDateObj.toISOString().split('T')[0]} />
-                                    )}
-                                </div>
-                            </div>
-                        </div>
+            <div className="grid gap-6 md:grid-cols-2">
+                <article className="md:col-span-2">
+                    <Title4 className="text-muted-foreground mb-1">Informations de la saison</Title4>
+                    <div className="grid md:grid-cols-3 gap-3">
 
-                        {/* PRIX (Restent éditables) */}
-                        <div className="border-t">
-                            <p>Prix d'adhesion</p>
-                            <div className="grid grid-cols-2 gap-3 pt-2 ">
-                            
-                            <div className="space-y-1">
-                                <Label>Individuel</Label>
-                                <Input name="priceStandard" type="number" step="0.5" defaultValue={preview.data.prices.priceStandard} className="h-8 bg-white" />
-                            </div>
-                            <div className="space-y-1">
-                                <Label>Jeune</Label>
-                                <Input name="priceYoung" type="number" step="0.5" defaultValue={preview.data.prices.priceYoung} className="h-8 bg-white" />
-                            </div>
-                            <div className="space-y-1">
-                                <Label>Licence FFA</Label>
-                                <Input name="priceFfa" type="number" step="0.5" defaultValue={preview.data.prices.priceFfa} className="h-8 bg-white" />
-                            </div>
-                        </div>
-                        </div>
-                        
-                        
+                        <FormInput
+                            label="Date de début" name="startDateDisplay"
+                            value={start ? start.toLocaleDateString("fr-FR") : ""}
+                            readOnly className="bg-muted"
+                        />
+                        <FormInput
+                            label="Date de fin" name="endDateDisplay"
+                            value={end ? end.toLocaleDateString("fr-FR") : ""}
+                            readOnly className="bg-muted"
+                        />
+                    </div>
 
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button type="button" size="sm" className="w-full mt-2" disabled={pending}>
-                                    Enregistrer la saison
-                                </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>Confirmer la création de la saison ?</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        Vous êtes sur le point de créer la saison <strong>{preview.data.name}</strong>.<br />
-                                        Les dates de début et de fin seront bloquées et ne pourront plus être modifiées après création.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>Annuler</AlertDialogCancel>
-                                    <AlertDialogAction 
-                                        onClick={() => formRef.current?.requestSubmit()}
-                                        className="bg-primary text-primary-foreground hover:bg-primary/95"
-                                    >
-                                        Confirmer la création
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
-                    </form>
-                ) : (
-                    <ErrorBox error="Erreur chargement prévisions." />
-                )}
-            </CardContent>
-        </Card>
-    );
+                    {/* Valeurs réellement envoyées au serveur */}
+                    {start && <input type="hidden" name="startDate" value={start.toISOString().split("T")[0]} />}
+                    {end && <input type="hidden" name="endDate" value={end.toISOString().split("T")[0]} />}
+                </article>
+
+                {/* PRIX (éditables) */}
+                <article className="md:col-span-2">
+                    <Title4 className="text-muted-foreground mb-1">Prix d&apos;adhésion (€)</Title4>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <FormInput
+                            label="Individuel" name="priceStandard" type="number" step="0.5"
+                            defaultValue={prices.priceStandard}
+                        />
+                        <FormInput
+                            label="Jeune" name="priceYoung" type="number" step="0.5"
+                            defaultValue={prices.priceYoung}
+                        />
+                        <FormInput
+                            label="Licence FFA" name="priceFfa" type="number" step="0.5"
+                            defaultValue={prices.priceFfa}
+                        />
+                    </div>
+                </article>
+            </div>
+
+            {/* ACTION BAR */}
+            <div className="flex justify-end pt-4 sticky bottom-4">
+                <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                        <Button type="button" disabled={pending} className="min-w-37.5">
+                            {pending ? (
+                                <>
+                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                    Enregistrement...
+                                </>
+                            ) : (
+                                "Enregistrer la saison"
+                            )}
+                        </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Confirmer la création de la saison ?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Vous êtes sur le point de créer la saison <strong>{name}</strong>.<br />
+                                Les dates de début et de fin seront bloquées et ne pourront plus être modifiées après création.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Annuler</AlertDialogCancel>
+                            <AlertDialogAction
+                                onClick={() => formRef.current?.requestSubmit()}
+                                className="bg-primary text-primary-foreground hover:bg-primary/95"
+                            >
+                                Confirmer la création
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
+            </div>
+        </form>
+    )
+}
+
+// --- COMPOSANTS UTILITAIRES ---
+
+interface FormInputProps extends ComponentProps<typeof Input> {
+    label: string
+    name: string
+    error?: string[] | string
+}
+
+function FormInput({ label, name, error, ...inputProps }: FormInputProps) {
+    return (
+        <div>
+            <Field>
+                <FieldLabel>{label}</FieldLabel>
+                <Input id={name} name={name} {...inputProps} />
+            </Field>
+            {error && <p className="text-red-500 text-xs mt-1">{Array.isArray(error) ? error[0] : error}</p>}
+        </div>
+    )
 }

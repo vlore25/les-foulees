@@ -14,7 +14,6 @@ interface PageProps {
 }
 
 export default async function UserDetailsPage({ params }: PageProps) {
-    // 2. L'attente (await) fonctionne maintenant parfaitement avec le bon type
     const { id } = await params;
 
     const user = await getUserDetailsAdmin(id);
@@ -32,11 +31,11 @@ export default async function UserDetailsPage({ params }: PageProps) {
 
     return (
         <>
-            <PageContentAdmin title="Informations du membre">
-                <Link href="/admin/utilisateurs" className="flex items-center gap-2 font-semibold my-3">
-                    <ArrowLeft className="h-4 w-4" />
-                    Retour aux utilisateurs
-                </Link>
+            <PageContentAdmin
+                title="Informations du membre"
+                returnUrl="/utilisateurs"
+                returnName="aux utilisateurs"
+            >
                 <UserInfo user={user} />
             </PageContentAdmin>
 

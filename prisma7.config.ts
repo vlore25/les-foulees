@@ -10,9 +10,8 @@ export default defineConfig({
   },
 
   datasource: {
-    url: env("DATABASE_URL"),
+    url: env("DATABASE_URL_DIRECT"),
   },
 });
 
-console.log("DATABASE STRING:" + process.env["DATABASE_URL"])
 

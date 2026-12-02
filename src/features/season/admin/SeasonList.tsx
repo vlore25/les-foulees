@@ -1,54 +1,67 @@
 import EmptyCategory from "@/components/common/feedback/EmptyCategory";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@/components/ui/table";
+import { Title4 } from "@/components/ui/typography";
 import { Season } from "@/prisma/generated/client";
 import { Archive, ClipboardClock } from "lucide-react";
 
 type SeasonWithCount = Season & {
-  _count: {
-    memberships: number;
-  };
+    _count: {
+        memberships: number;
+    };
 };
 
 interface SeasonListProps {
-  archivedSeasons: SeasonWithCount[];
+    archivedSeasons: SeasonWithCount[];
 }
 
 export default function SeasonList({ archivedSeasons }: SeasonListProps) {
+    if (archivedSeasons.length === 0) {
+        return (
+            <EmptyCategory
+                emptyIcon={ClipboardClock}
+                text="Aucune saison archivée."
+            />
+        );
+    }
+
     return (
-        <>
-            {archivedSeasons.length === 0 ? (
-                <EmptyCategory emptyIcon={ClipboardClock} text=""/>
-            ):(
-                <div>
-                    <h3 className="text-lg font-semibold mb-4 flex items-center gap-2 text-slate-600">
-                        <Archive className="w-5 h-5" /> Historique des saisons
-                    </h3>
-                    <div className="border rounded-lg bg-white overflow-hidden">
-                        <table className="w-full text-sm text-left">
-                            <thead className="bg-slate-50 text-slate-500 uppercase font-medium">
-                                <tr>
-                                    <th className="px-4 py-3">Saison</th>
-                                    <th className="px-4 py-3">Dates</th>
-                                    <th className="px-4 py-3 text-center">Adhérents</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {archivedSeasons.map(season => (
-                                    <tr key={season.id} className="hover:bg-slate-50">
-                                        <td className="px-4 py-3 font-medium">{season.name}</td>
-                                        <td className="px-4 py-3 text-slate-500">
-                                            {season.startDate.toLocaleDateString("fr-FR")} - {season.endDate.toLocaleDateString("fr-FR")}
-                                        </td>
-                                        <td className="px-4 py-3 text-center">
-                                            {season._count.memberships}
-                                        </td>
-                                    
-                                    </tr>
-                                ))}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            )}
-        </>
-    )
+        <div className="flex flex-col gap-4">
+            <Title4 className="text-muted-foreground">Historique des saisons</Title4>
+            <div className="overflow-hidden rounded-sm border bg-background shadow-sm">
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead className="w-[40%]">Saison</TableHead>
+                            <TableHead className="w-[40%]">Dates</TableHead>
+                            <TableHead className="w-[20%] text-center">Adhérents</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {archivedSeasons.map((season) => (
+                            <TableRow
+                                key={season.id}
+                                className="hover:bg-muted/50 transition-colors"
+                            >
+                                <TableCell className="font-medium">{season.name}</TableCell>
+                                <TableCell className="text-muted-foreground">
+                                    {season.startDate.toLocaleDateString("fr-FR")} -{" "}
+                                    {season.endDate.toLocaleDateString("fr-FR")}
+                                </TableCell>
+                                <TableCell className="text-center">
+                                    {season._count.memberships}
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </div>
+        </div>
+    );
 }

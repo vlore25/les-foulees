@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react"; // 1. Ajout de l'état pour contrôler l'ouverture
+import { useState } from "react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -11,10 +11,9 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Trash2, MoreVertical, Eye } from "lucide-react";
-import Link from "next/link";
+import { Trash2, MoreVertical, UserStar, User, UserX } from "lucide-react";
 import { statusUserAction, toggleRoleUserAction } from "../../user.action";
-import { toast } from "sonner"; // Utilisation correcte de toast
+import { toast } from "sonner";
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 
 export function UserRowActions({ userId, role }: { userId: string, role: string }) {
@@ -45,15 +44,15 @@ export function UserRowActions({ userId, role }: { userId: string, role: string 
                 <DropdownMenuTrigger asChild>
                     <Button variant="ghost" className="h-8 w-8 p-0">
                         <span className="sr-only">Ouvrir menu</span>
-                        <MoreVertical className="h-4 w-4" />
+                        <MoreVertical size={25} />
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                     <DropdownMenuLabel>Options</DropdownMenuLabel>
                     <DropdownMenuSeparator />
-                    
+
                     <DropdownMenuItem asChild>
-                        
+
                     </DropdownMenuItem>
 
                     <DropdownMenuItem
@@ -64,13 +63,12 @@ export function UserRowActions({ userId, role }: { userId: string, role: string 
                         className="cursor-pointer"
                     >
                         {role === "ADMIN" ? (
-                            <><ShieldAlert className="mr-2 h-4 w-4" /> <span>Retirer les droits d'admin</span></>
+                            <><User className="mr-2 h-4 w-4" /> <span>Retirer les droits d'admin</span></>
                         ) : (
-                            <><ShieldCheck className="mr-2 h-4 w-4" /> <span>Promouvoir administrateur</span></>
+                            <><UserStar className="mr-2 h-4 w-4" /> <span>Promouvoir administrateur</span></>
                         )}
                     </DropdownMenuItem>
 
-                    {/* 2. On utilise onSelect pour empêcher la fermeture automatique et déclencher le dialogue */}
                     <DropdownMenuItem
                         onSelect={(e) => {
                             e.preventDefault();
@@ -78,13 +76,12 @@ export function UserRowActions({ userId, role }: { userId: string, role: string 
                         }}
                         className="text-red-600 focus:text-red-600 focus:bg-red-50 cursor-pointer"
                     >
-                        <Trash2 className="mr-2 h-4 w-4" />
+                        <UserX className="mr-2 h-4 w-4" />
                         <span>Désactiver compte</span>
                     </DropdownMenuItem>
                 </DropdownMenuContent>
             </DropdownMenu>
 
-            {/* 3. L'AlertDialog est placé en dehors du Dropdown pour éviter les conflits de DOM */}
             <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
                 <AlertDialogContent>
                     <AlertDialogHeader>
@@ -110,7 +107,7 @@ export function UserRowActions({ userId, role }: { userId: string, role: string 
                     <AlertDialogHeader>
                         <AlertDialogTitle>Êtes-vous sûr ?</AlertDialogTitle>
                         <AlertDialogDescription>
-                            {role === "ADMIN" 
+                            {role === "ADMIN"
                                 ? "L'utilisateur perdra ses droits d'administrateur et n'aura plus accès au tableau de bord."
                                 : "L'utilisateur sera promu administrateur et aura accès à toutes les données du tableau de bord."}
                         </AlertDialogDescription>

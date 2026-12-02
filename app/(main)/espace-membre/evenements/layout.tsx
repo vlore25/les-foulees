@@ -5,7 +5,6 @@ export default async function EvenementsLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // L'utilisateur sera redirigé s'il n'a pas d'adhésion validée
   await verifyValidatedMembership();
 
   return <>{children}</>;

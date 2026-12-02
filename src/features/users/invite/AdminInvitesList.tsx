@@ -5,7 +5,7 @@ export default async function AdminInvitesList() {
   const invitationsData = await getAllInvitations();
 
   return (
-    <div className="w-full">
+    <div >
       <AdminInvitesListClient invitations={invitationsData} />
     </div>
   );

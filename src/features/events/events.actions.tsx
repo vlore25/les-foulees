@@ -1,12 +1,12 @@
 'use server'
 
 import { EventType } from "@/prisma/generated/enums";
-import { eventSchema, eventUpdateSchema, type EventFormState } from "@/src/lib/definitions";
-import { saveUploadedFile } from "@/src/lib/file-storage";
-import { prisma } from "@/src/lib/prisma";
+import { ActionState, eventSchema, eventUpdateSchema, urlSchema, type EventFormState } from "@/src/lib/definitions";
+import { deleteUploadedFile, saveUploadedFile } from "@/src/lib/file-storage";
+import { db, prisma } from "@/src/lib/prisma";
 import { verifySession } from "@/src/lib/session";
 import { revalidatePath } from "next/cache";
-import { getEventParticipantsForExport } from "./dal";
+import { getEventParticipants, getEventParticipantsForExport } from "./dal";
 import { getCurrentUser } from "../users/dal";
 
 
@@ -218,6 +218,15 @@ export async function deleteEventAction(eventId: string) {
 }
 
 //========JOIN EVENT=========
+function isEventRegistrationClosed(dateStart: Date | null | undefined): boolean {
+  if (!dateStart) return false;
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  yesterday.setHours(0, 0, 0, 0);
+
+  return new Date(dateStart) < yesterday;
+}
+
 export async function joinEventAction(eventId: string, distance: string | null = null, selectedMeals: string[] = [], selectedAccommodations: string[] = [], carpooling: boolean = false) {
 
   const session = await verifySession();
@@ -230,7 +239,22 @@ export async function joinEventAction(eventId: string, distance: string | null =
   }
 
   try {
-    // NOUVEAU : Création dans la table de liaison explicite EventRegistration
+    const event = await prisma.event.findUnique({
+      where: { id: eventId },
+      select: { dateStart: true }
+    });
+
+    if (!event) {
+      return { success: false, message: "Événement introuvable." };
+    }
+
+    if (isEventRegistrationClosed(event.dateStart)) {
+      return {
+        success: false,
+        message: "Les inscriptions ne sont plus modifiables pour cet événement."
+      };
+    }
+
     await prisma.eventRegistration.create({
       data: {
         userId: session.userId,
@@ -249,7 +273,6 @@ export async function joinEventAction(eventId: string, distance: string | null =
 
   } catch (error) {
     console.error("Erreur inscription event:", error)
-    // Utile pour gérer le cas où l'utilisateur essaie de s'inscrire 2 fois (violation de la contrainte @@unique)
     return { success: false, message: "Vous êtes déjà inscrit ou une erreur est survenue." }
   }
 }
@@ -260,6 +283,22 @@ export async function leaveEventAction(eventId: string) {
   if (!session?.userId) return { success: false, message: "Non autorisé" }
 
   try {
+    const event = await prisma.event.findUnique({
+      where: { id: eventId },
+      select: { dateStart: true }
+    });
+
+    if (!event) {
+      return { success: false, message: "Événement introuvable." };
+    }
+
+    if (isEventRegistrationClosed(event.dateStart)) {
+      return {
+        success: false,
+        message: "Il n'est plus possible de modifier son inscription pour cet événement."
+      };
+    }
+
     // NOUVEAU : Suppression de l'entrée dans la table de liaison EventRegistration
     await prisma.eventRegistration.delete({
       where: {
@@ -337,4 +376,116 @@ export async function fetchEventParticipantsAction(eventId: string) {
   const event = await getEventParticipantsForExport(eventId);
 
   return { success: true, data: event?.registrations || [] };
+}
+
+
+export async function updateEventGooglePhotosLinkAction(
+  eventId: string,
+  link: string | null
+): Promise<ActionState<typeof urlSchema>> {
+  const session = await verifySession();
+  if (!session) return { success: false, message: "Non autorisé" };
+
+  const validated = urlSchema.safeParse({ link: link });
+
+  if (!validated.success) {
+    return {
+      success: false,
+      message: "Lien invalide",
+      errors: validated.error.flatten().fieldErrors,
+    };
+  }
+
+  const { data } = validated;
+
+  try {
+    await db.orm.public.Event
+      .where({ id: eventId })
+      .update({ googlePhotosLink: data.link });
+    revalidatePath(`/admin/evenements/photos/${eventId}`);
+    return { success: true };
+  } catch (error) {
+    console.error("Error updating googlePhotosLink:", error);
+    return { success: false, message: "Erreur lors de la mise à jour" };
+  }
+}
+
+export async function uploadEventPublicPhotosAction(
+  eventId: string,
+  formData: FormData
+): Promise<{ success: boolean; message?: string; count?: number }> {
+  const session = await verifySession();
+  if (!session) return { success: false, message: "Non autorisé" };
+
+  const files = formData.getAll("photos") as File[];
+  if (!files || files.length === 0) {
+    return { success: false, message: "Aucun fichier sélectionné" };
+  }
+
+  try {
+    const existingCount = await prisma.eventPublicPhotos.count({
+      where: { eventId },
+    });
+
+    if (existingCount + files.length > 5) {
+      return {
+        success: false,
+        message: `Limite de 5 photos atteinte. Vous avez déjà ${existingCount} photo(s).`,
+      };
+    }
+
+    for (const file of files) {
+      if (!file || typeof file === "string" || file.size === 0) continue;
+
+      const imgUrl = await saveUploadedFile(
+        file,
+        "uploads/events/gallery",
+        `${eventId}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`
+      );
+
+      await prisma.eventPublicPhotos.create({
+        data: {
+          eventId,
+          imgUrl,
+        },
+      });
+    }
+
+    revalidatePath(`/admin/evenements/photos/${eventId}`);
+    return { success: true, count: files.length };
+  } catch (error) {
+    console.error("Erreur lors de l'upload des photos:", error);
+    return { success: false, message: "Erreur lors du téléversement des photos" };
+  }
+}
+
+export async function deleteEventPublicPhotoAction(
+  photoId: string,
+  eventId: string
+): Promise<{ success: boolean; message?: string }> {
+  const session = await verifySession();
+  if (!session) return { success: false, message: "Non autorisé" };
+
+  try {
+    const photo = await prisma.eventPublicPhotos.findUnique({
+      where: { id: photoId },
+    });
+
+    if (photo) {
+      await deleteUploadedFile(photo.imgUrl);
+      await prisma.eventPublicPhotos.delete({
+        where: { id: photoId },
+      });
+      revalidatePath(`/admin/evenements/photos/${eventId}`);
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error("Erreur lors de la suppression de la photo:", error);
+    return { success: false, message: "Erreur lors de la suppression" };
+  }
+}
+
+export async function getEventParticipantsAction(eventId: string) {
+  return getEventParticipants(eventId);
 }

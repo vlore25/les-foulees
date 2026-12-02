@@ -9,6 +9,8 @@ export const getLegalDocs = cache(async () => {
   return docs;
 });
 
+export type LegalDocItem = Awaited<ReturnType<typeof getLegalDocs>>[number]
+
 export const getLegalDocById = cache(async (id: string) => {
   const doc = await prisma.legalDocs.findUnique({
     where: { id },

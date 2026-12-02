@@ -4,14 +4,37 @@ import { cache } from "react";
 import { getCurrentUser } from "../users/dal";
 
 
+export async function getEventGallery(id: string) {
+  const event = await prisma.event.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      title: true,
+      googlePhotosLink: true,
+      publicPhotos: {
+        select: {
+          id: true,
+          imgUrl: true,
+        },
+        orderBy: {
+          id: "desc",
+        },
+      },
+    },
+  });
+
+  return event;
+}
+export type EventGallery = Awaited<ReturnType<typeof getEventGallery>>;
 
 export async function getAllEvents({ includeParticipants = false } = {}) {
+
   const session = await getSession();
 
   const eventsPromise = db.orm.public.Event
     .select('id', 'title', 'imgUrl', 'dateStart', 'dateEnd', 'location', 'type', 'description')
     .include('registrations', (reg) =>
-      reg.where({ userId: session?.userId }).select('id')
+      reg.where({ userId: session?.userId ?? "" }).select('id')
     )
     .orderBy((p) => p.dateStart.asc())
     .all();
@@ -26,7 +49,7 @@ export async function getAllEvents({ includeParticipants = false } = {}) {
 
   const [eventsData, countsData] = await Promise.all([eventsPromise, countsPromise]);
 
-  const countMap = new Map();
+  const countMap = new Map<string, number>();
   if (countsData) {
     countsData.forEach((item: any) => {
       countMap.set(item.id, item.registrations); // stores the total count
@@ -43,21 +66,44 @@ export async function getAllEvents({ includeParticipants = false } = {}) {
     dateEnd: event.dateEnd ? new Date(event.dateEnd) : null,
     location: event.location,
     type: event.type,
-    isParticipant: event.registrations.length > 0,
+    isParticipant: Boolean(session?.userId && event.registrations.length > 0),
     participantCount: includeParticipants ? (countMap.get(event.id) || 0) : undefined,
   }));
 }
 
-export type EventCard = Awaited<ReturnType<typeof getAllEvents>>[number];
 
-/*
+export type EventItem = Awaited<ReturnType<typeof getAllEvents>>[number];
 
-export async function getEventDetail(eventId: string) {
-  const eventDetails = await db.orm.public.Event
-    .select('distances', 'meals', 'accommodations')
-    .include('registrations')
+export async function getEventsWithPhotos() {
+  return await prisma.event.findMany({
+    select: {
+      id: true,
+      title: true,
+      dateStart: true,
+      googlePhotosLink: true,
+      publicPhotos: {
+        select: {
+          id: true,
+          imgUrl: true,
+        },
+        orderBy: {
+          id: "desc",
+        },
+      },
+    },
+    where: {
+      publicPhotos: {
+        some: {},
+      },
+    },
+    orderBy: {
+      dateStart: "desc",
+    },
+  });
 }
-*/
+
+export type EventsPhotos = Awaited<ReturnType<typeof getEventsWithPhotos>>[number];
+
 
 // GET EVENT BY ID
 export const getEventById = cache(async (eventId: string) => {
@@ -93,7 +139,6 @@ export const getEventWithParticipationStatus = cache(async (eventId: string) => 
   const event = await prisma.event.findUnique({
     where: { id: eventId },
     include: {
-      // NOUVEAU : On inclut TOUTES les inscriptions avec le profil des utilisateurs
       registrations: {
         include: {
           user: {
@@ -107,7 +152,6 @@ export const getEventWithParticipationStatus = cache(async (eventId: string) => 
 
   if (!event) return null;
 
-  // On vérifie si l'utilisateur actuel (userId) se trouve dans la liste des inscrits
   const userRegistration = event.registrations.find(reg => reg.userId === userId) || null;
   const isParticipant = !!userRegistration;
 
@@ -121,6 +165,9 @@ export const getEventWithParticipationStatus = cache(async (eventId: string) => 
     participantCount: event._count.registrations
   };
 });
+
+export type getEventWithParticipationStatusType = NonNullable<Awaited<ReturnType<typeof getEventWithParticipationStatus>>>;
+
 
 export async function getEventsCountCurrentYear(): Promise<number> {
   const currentYear = new Date().getFullYear();
@@ -139,45 +186,54 @@ export async function getEventsCountCurrentYear(): Promise<number> {
   return count;
 }
 
-export async function getEventParticipantsForExport(eventId: string) {
+export type ParticipantItem = {
+  id: string;
+  distance: string | null;
+  meals: string[];
+  accommodations: string[];
+  carpooling: boolean;
+  user: { id: string; name: string; lastname: string };
+};
+
+export async function getEventParticipants(eventId: string) {
+
+  const currentUser = await getCurrentUser();
+  if (!currentUser) return { success: false as const, data: [] };
 
   const event = await prisma.event.findUnique({
+    where: { id: eventId },
+    select: {
+      registrations: {
+        select: {
+          id: true,
+          distance: true,
+          meals: true,
+          accommodations: true,
+          carpooling: true,
+          user: { select: { id: true, name: true, lastname: true } },
+        },
+        orderBy: { user: { lastname: "asc" } },
+      },
+    },
+  });
+
+  return { success: true as const, data: event?.registrations ?? [] };
+}
+
+
+export async function getEventParticipantsForExport(eventId: string) {
+  const currentUser = await getCurrentUser();
+  if (currentUser?.role !== "ADMIN") return null;
+
+  return prisma.event.findUnique({
     where: { id: eventId },
     select: {
       title: true,
       registrations: {
         include: {
-          user: {
-            select: { name: true, lastname: true, email: true, phone: true }
-          }
-        }
-      }
-    }
+          user: { select: { name: true, lastname: true, email: true, phone: true } },
+        },
+      },
+    },
   });
-
-  return event;
 }
-
-export async function getEventParticipantsListAction(eventId: string) {
-  const user = await getCurrentUser()
-
-  // SÉCURITÉ : Seulement pour l'admin
-  if (user?.role !== 'ADMIN') {
-    return { success: false, data: [] };
-  }
-
-  const event = await prisma.event.findUnique({
-    where: { id: eventId },
-    select: {
-      registrations: {
-        include: {
-          user: { select: { name: true, lastname: true } }
-        }
-      }
-    }
-  });
-
-  return { success: true, data: event?.registrations || [] };
-}
-
-

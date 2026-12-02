@@ -3,26 +3,10 @@ import { Badge } from "@/components/ui/badge";
 import { ReactNode } from "react";
 import { UserStatusControl } from "./UserStatusCOntrol";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { getAssetUrl } from "@/src/lib/utils";
-import { User } from "lucide-react";
+import { dateFormat, formatGender, formatRole, formatStatus, getAssetUrl } from "@/src/lib/utils";
+import { BodyDescription, Title3, Title4 } from "@/components/ui/typography";
 
-const formatGender = (gender: string | null | undefined) => {
-    if (!gender) return "Non renseigné";
-    switch (gender) {
-        case "MALE": return "Homme";
-        case "FEMALE": return "Femme";
-        default: return gender;
-    }
-};
 
-const formatRole = (role: string | null | undefined) => {
-    if (!role) return "Non renseigné";
-    switch (role) {
-        case "USER": return "Utilisateur";
-        case "ADMIN": return "Administrateur";
-        default: return role;
-    }
-};
 
 interface UserInfoProps {
     user: AdminUserDetails;
@@ -30,8 +14,7 @@ interface UserInfoProps {
 
 export default function UserInfo({ user }: UserInfoProps) {
     return (
-        <div className="grid grid-cols-1 md:grid-cols-1 gap-6">
-            
+        <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
             <article className="flex items-center gap-6 mb-4">
                 <Avatar className="w-24 h-24 border-2 border-primary/10">
                     <AvatarImage src={user.profileImageUrl ? getAssetUrl(user.profileImageUrl) : undefined} className="object-cover" />
@@ -40,26 +23,26 @@ export default function UserInfo({ user }: UserInfoProps) {
                     </AvatarFallback>
                 </Avatar>
                 <div>
-                    <h2 className="text-2xl font-bold capitalize">{user.name} {user.lastname}</h2>
-                    <p className="text-muted-foreground">{user.email}</p>
+                    <Title3 className='text-md sm:text-lg lg:lg'>{user.name} {user.lastname}</Title3>
+                    <BodyDescription className="text-muted-foreground">{user.email}</BodyDescription>
                 </div>
             </article>
 
             <article >
-                <h3 className="font-bold text-lg mb-4">Informations Personnelles</h3>
+                <Title4 className='text-muted-foreground mb-1'>Informations Personnelles</Title4>
                 <div className="flex flex-col space-y-1">
                     <InfoRow label="Prénom" value={user.name} />
                     <InfoRow label="Nom" value={user.lastname} />
                     <InfoRow label="Genre" value={formatGender(user.genre)} />
                     <InfoRow
                         label="Date de naissance"
-                        value={user.birthdate ? new Date(user.birthdate).toLocaleDateString("fr-FR") : "Non renseignée"}
+                        value={user.birthdate ? dateFormat(user.birthdate) : "Non renseignée"}
                     />
                 </div>
             </article>
 
             <article >
-                <h3 className="font-bold text-lg mb-4">Contact et Adresse</h3>
+                <Title4 className='text-muted-foreground mb-1'>Contact et Adresse</Title4>
                 <div className="flex flex-col space-y-1">
                     <InfoRow label="Email" value={user.email || "Non renseigné"} />
                     <InfoRow label="Téléphone" value={user.phone || "Non renseigné"} />
@@ -70,26 +53,22 @@ export default function UserInfo({ user }: UserInfoProps) {
             </article>
 
             <article >
-                <h3 className="font-bold text-lg mb-4">Compte & Permissions</h3>
+                <Title4 className='text-muted-foreground mb-1'>Compte & Permissions</Title4>
                 <div className="flex flex-col space-y-1">
                     <InfoRow
                         label="Statut"
-                        value={
-                            <Badge variant={user.status === "ACTIVE" ? "default" : "secondary"}>
-                                {user.status}
-                            </Badge>
-                        }
+                        value={formatStatus(user.status)}
                     />
                     <InfoRow label="Rôle" value={formatRole(user.role)} />
                     <InfoRow
                         label="Enregistré le"
-                        value={user.createdAt ? new Date(user.createdAt).toLocaleDateString("fr-FR") : "Inconnue"}
+                        value={user.createdAt ? user.createdAt : "Inconnue"}
                     />
                 </div>
             </article>
 
             <article >
-                <h3 className="font-bold text-lg mb-4">Contact d'Urgence</h3>
+                <Title4 className='text-muted-foreground mb-1'>Contact d'Urgence</Title4>
                 <div className="flex flex-col space-y-1">
                     <InfoRow label="Prénom" value={user.emergencyName || "Non renseigné"} />
                     <InfoRow label="Nom" value={user.emergencyLastName || "Non renseigné"} />
@@ -98,7 +77,7 @@ export default function UserInfo({ user }: UserInfoProps) {
             </article>
 
             <article>
-                <h3 className="font-bold text-lg mb-4">Préférences Annuaire</h3>
+                <Title4 className='text-muted-foreground mb-1'>Préférences Annuaire</Title4>
                 <div className="flex flex-col space-y-1">
                     <InfoRow label="Afficher l'email" value={user.showEmailDirectory ? "Oui" : "Non"} />
                     <InfoRow label="Afficher le téléphone" value={user.showPhoneDirectory ? "Oui" : "Non"} />
@@ -106,7 +85,7 @@ export default function UserInfo({ user }: UserInfoProps) {
             </article>
             <UserStatusControl
                 userId={user.id}
-                isActive={user.status} // Assurez-vous d'avoir ce champ dans votre schéma Prisma
+                isActive={user.status}
             />
         </div>
     );

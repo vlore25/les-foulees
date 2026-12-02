@@ -2,7 +2,7 @@
 
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
-import { Bold, Italic, Strikethrough, Heading1, Heading2, List, ListOrdered } from 'lucide-react';
+import { Bold, Italic, Strikethrough, Heading1, Heading2, List, ListOrdered, Unlink } from 'lucide-react';
 import { useEffect } from 'react';
 
 const MenuBar = ({ editor }: { editor: any }) => {
@@ -72,13 +72,34 @@ const MenuBar = ({ editor }: { editor: any }) => {
       >
         <ListOrdered className="w-4 h-4" />
       </button>
+
+      <div className="w-px h-6 bg-slate-300 mx-2" />
+
+      <button
+        type="button"
+        title="Supprimer le lien"
+        aria-label="Supprimer le lien"
+        disabled={!editor.isActive('link')}
+        onClick={() => editor.chain().focus().unsetLink().run()}
+        className={`p-2 rounded transition-colors ${editor.isActive('link') ? 'bg-primary text-white' : 'text-slate-400 cursor-not-allowed'}`}
+      >
+        <Unlink className="w-4 h-4" />
+      </button>
     </div>
   );
 };
 
 export function TiptapEditor({ content, onChange }: { content: string, onChange: (val: string) => void }) {
   const editor = useEditor({
-    extensions: [StarterKit],
+    extensions: [
+      StarterKit.configure({
+        link: {
+          autolink: false,
+          openOnClick: false,
+          linkOnPaste: false,
+        },
+      }),
+    ],
     content: content,
     onUpdate: ({ editor }) => {
       onChange(editor.getHTML());
@@ -91,7 +112,8 @@ export function TiptapEditor({ content, onChange }: { content: string, onChange:
                '[&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mb-3 [&_h2]:mt-5 ' +
                '[&_p]:mb-4 [&_p]:leading-relaxed ' +
                '[&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mb-4 ' +
-               '[&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4',
+               '[&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mb-4 ' +
+               '[&_a]:text-primary [&_a]:underline [&_a]:underline-offset-4',
       },
     },
   });

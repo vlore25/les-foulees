@@ -55,6 +55,7 @@ export const ModelName = {
   Invitation: 'Invitation',
   PasswordResetToken: 'PasswordResetToken',
   Event: 'Event',
+  EventPublicPhotos: 'EventPublicPhotos',
   EventRegistration: 'EventRegistration',
   LegalDocs: 'LegalDocs',
   Season: 'Season',
@@ -144,10 +145,20 @@ export const EventScalarFieldEnum = {
   isFeatured: 'isFeatured',
   visibility: 'visibility',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  googlePhotosLink: 'googlePhotosLink'
 } as const
 
 export type EventScalarFieldEnum = (typeof EventScalarFieldEnum)[keyof typeof EventScalarFieldEnum]
+
+
+export const EventPublicPhotosScalarFieldEnum = {
+  id: 'id',
+  imgUrl: 'imgUrl',
+  eventId: 'eventId'
+} as const
+
+export type EventPublicPhotosScalarFieldEnum = (typeof EventPublicPhotosScalarFieldEnum)[keyof typeof EventPublicPhotosScalarFieldEnum]
 
 
 export const EventRegistrationScalarFieldEnum = {

@@ -3,17 +3,17 @@
 import { useActionState, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Label } from "@/components/ui/Label";
+import { Switch } from "@/components/ui/switch";
+import { FileInput } from "@/components/ui/file-input";
+import { BodyDescription, Title4 } from "@/components/ui/typography";
 import { SearchAllUsers } from "./SearchAllUsers";
 import { SearchUser } from "../public/SearchUser";
 import { createManualMembershipAction } from "../memberships.actions";
 import { toast } from "sonner";
-import { ArrowLeft, Loader2, Info, Euro, UserPlus, CreditCard, ShieldCheck, UploadCloud } from "lucide-react";
-import Link from "next/link";
-import { Switch } from "@/components/ui/switch";
-import { FileInput } from "@/components/ui/file-input";
+import { Euro, Info, Loader2 } from "lucide-react";
 
 interface SeasonInfo {
     id: string;
@@ -35,437 +35,355 @@ const initialState = {
     errors: {}
 };
 
+function getPrice(season: SeasonInfo | undefined, type: string) {
+    if (!season) return 0;
+    switch (type) {
+        case "COUPLE": return season.priceCouple;
+        case "YOUNG": return season.priceYoung;
+        case "LICENSE_RUNNING": return season.priceFfa;
+        default: return season.priceStandard;
+    }
+}
+
+// --- COMPOSANT PRINCIPAL ---
 export function ManualMembershipForm({ seasons }: ManualMembershipFormProps) {
     const router = useRouter();
     const [state, action, pending] = useActionState(createManualMembershipAction, initialState);
 
-    // Form inputs that affect price
     const activeSeason = seasons.find(s => s.isOpenForRegistration) || seasons[0];
     const [selectedSeasonId, setSelectedSeasonId] = useState(activeSeason?.id || "");
     const [membershipType, setMembershipType] = useState<string>("INDIVIDUAL");
     const [amount, setAmount] = useState<string>("0");
     const [isAmountDirty, setIsAmountDirty] = useState(false);
 
-    // Track if main and partner are FFA licensed or need medical certificates
     const [hasLicense, setHasLicense] = useState(false);
     const [partnerHasLicense, setPartnerHasLicense] = useState(false);
 
-    // Dynamically calculate and update amount when season/type changes, unless overwritten
+    // Auto-calculate the amount unless the admin typed their own
     useEffect(() => {
-        if (!isAmountDirty && selectedSeasonId) {
-            const season = seasons.find(s => s.id === selectedSeasonId);
-            if (season) {
-                let price = season.priceStandard;
-                if (membershipType === "COUPLE") price = season.priceCouple;
-                else if (membershipType === "YOUNG") price = season.priceYoung;
-                else if (membershipType === "LICENSE_RUNNING") price = season.priceFfa;
-                setAmount(price.toString());
-            }
-        }
+        if (isAmountDirty) return;
+        const season = seasons.find(s => s.id === selectedSeasonId);
+        if (season) setAmount(getPrice(season, membershipType).toString());
     }, [selectedSeasonId, membershipType, seasons, isAmountDirty]);
 
-    // Handle redirection and toast notifications
+    // Toasts + redirect
     useEffect(() => {
-        if (state?.success) {
+        if (!state) return;
+
+        if (state.success) {
             toast.success(state.message || "Adhésion manuelle créée avec succès !");
             router.push("/admin/adherants");
             router.refresh();
-        } else if (state?.message && !state.success) {
+        } else if (state.message) {
             toast.error(state.message);
         }
     }, [state, router]);
 
-    const handleAmountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setAmount(e.target.value);
-        setIsAmountDirty(true);
-    };
-
-    const handleResetAmount = () => {
-        setIsAmountDirty(false);
-        // Trigger effect update
-        const season = seasons.find(s => s.id === selectedSeasonId);
-        if (season) {
-            let price = season.priceStandard;
-            if (membershipType === "COUPLE") price = season.priceCouple;
-            else if (membershipType === "YOUNG") price = season.priceYoung;
-            else if (membershipType === "LICENSE_RUNNING") price = season.priceFfa;
-            setAmount(price.toString());
-        }
-    };
+    const selectedSeason = seasons.find(s => s.id === selectedSeasonId);
 
     return (
-        <div className="max-w-4xl mx-auto space-y-6">
-            {/* Header / Breadcrumb */}
-            <div className="flex items-center gap-4">
-                <Button asChild variant="outline" size="icon" className="h-9 w-9 rounded-lg">
-                    <Link href="/admin/adherants">
-                        <ArrowLeft className="h-4 w-4" />
-                    </Link>
-                </Button>
-                <div>
-                    <h1 className="text-2xl font-black tracking-tight text-slate-900">
-                        Nouvelle Adhésion Manuelle
-                    </h1>
-                    <p className="text-sm text-slate-500">
-                        Créer directement un dossier d'adhésion et son paiement associé pour un utilisateur.
-                    </p>
-                </div>
+        <form action={action} encType="multipart/form-data" className="space-y-8 max-w-4xl pb-10" noValidate>
+            <BodyDescription>
+                Créer directement un dossier d'adhésion et son paiement associé pour un utilisateur.
+            </BodyDescription>
+
+            <div className="grid gap-6 md:grid-cols-2 px-2">
+
+                {/* 1. Adhérent */}
+                <article className="md:col-span-2">
+                    <Title4 className="text-muted-foreground mb-1">Adhérent</Title4>
+                    <div className="space-y-2">
+                        <FieldLabel>
+                            Chercher un compte utilisateur <span className="text-red-500">*</span>
+                        </FieldLabel>
+                        <SearchAllUsers />
+                        <FieldError error={state?.errors?.userId} />
+                    </div>
+                </article>
+
+                {/* 2. Détails de l'adhésion */}
+                <article className="md:col-span-2">
+                    <Title4 className="text-muted-foreground mb-1">Détails de l'adhésion</Title4>
+                    <div className="grid md:grid-cols-2 gap-4">
+                        <SelectField
+                            label="Saison de l'adhésion" required
+                            name="seasonId" placeholder="Sélectionner la saison"
+                            value={selectedSeasonId} onValueChange={setSelectedSeasonId}
+                            error={state?.errors?.seasonId}
+                            options={seasons.map(s => ({
+                                value: s.id,
+                                label: `Saison ${s.name}${s.isOpenForRegistration ? " (Active)" : ""}`,
+                            }))}
+                        />
+                        <SelectField
+                            label="Type d'adhésion" required
+                            name="type" placeholder="Sélectionner le type"
+                            value={membershipType} onValueChange={setMembershipType}
+                            error={state?.errors?.type}
+                            options={[
+                                { value: "INDIVIDUAL", label: "Individuel" },
+                                { value: "COUPLE", label: "Couple" },
+                                { value: "YOUNG", label: "Jeune (-18 ans)" },
+                                { value: "LICENSE_RUNNING", label: "Licence Running FFA" },
+                            ]}
+                        />
+                    </div>
+                </article>
+
+                {/* Partenaire (Couple) */}
+                {membershipType === "COUPLE" && (
+                    <article className="md:col-span-2 space-y-4">
+                        <Title4 className="text-muted-foreground mb-1">Conjoint / partenaire</Title4>
+                        <div className="space-y-2">
+                            <FieldLabel>
+                                Chercher le conjoint / partenaire <span className="text-red-500">*</span>
+                            </FieldLabel>
+                            <p className="text-muted-foreground text-xs">
+                                Un deuxième dossier d'adhésion Couple sera automatiquement créé pour ce partenaire.
+                            </p>
+                            <SearchUser />
+                            <FieldError error={state?.errors?.partnerUserId} />
+                        </div>
+
+                        <LicenseSwitch
+                            id="partner-has-license-switch"
+                            label="Partenaire licencié FFA ?"
+                            description="Cochez si le partenaire a déjà une licence active."
+                            checked={partnerHasLicense}
+                            onCheckedChange={setPartnerHasLicense}
+                        />
+
+                        {partnerHasLicense ? (
+                            <div className="grid sm:grid-cols-2 gap-4">
+                                <FormInput
+                                    label="N° licence FFA du partenaire" name="partnerFfaLicenseNumber"
+                                    placeholder="Ex: 1234567" error={state?.errors?.partnerFfaLicenseNumber}
+                                />
+                                <FormInput
+                                    label="Club précédent du partenaire" name="partnerPreviousClub"
+                                    placeholder="Nom du club" error={state?.errors?.partnerPreviousClub}
+                                />
+                            </div>
+                        ) : (
+                            <div className="space-y-2">
+                                <FileInput
+                                    id="partnerMedicalCertificate"
+                                    name="partnerMedicalCertificate"
+                                    accept=".pdf,image/*"
+                                    label="Attestation PPS du partenaire (Optionnel)"
+                                />
+                                <FieldError error={state?.errors?.partnerMedicalCertificate} />
+                            </div>
+                        )}
+                    </article>
+                )}
+
+                {/* Dossier adhérent principal */}
+                <article className="md:col-span-2 space-y-4">
+                    <Title4 className="text-muted-foreground mb-1">Dossier de l'adhérent</Title4>
+
+                    <LicenseSwitch
+                        id="has-license-switch"
+                        label="Licencié FFA ?"
+                        description="Cochez si l'adhérent a déjà une licence active."
+                        checked={hasLicense}
+                        onCheckedChange={setHasLicense}
+                    />
+
+                    {hasLicense ? (
+                        <div className="grid sm:grid-cols-2 gap-4">
+                            <FormInput
+                                label="Numéro de licence FFA" name="ffaLicenseNumber"
+                                placeholder="Ex: 1234567" error={state?.errors?.ffaLicenseNumber}
+                            />
+                            <FormInput
+                                label="Club précédent / mutation" name="previousClub"
+                                placeholder="Nom du club" error={state?.errors?.previousClub}
+                            />
+                        </div>
+                    ) : (
+                        <div className="space-y-2">
+                            <FileInput
+                                id="medicalCertificate"
+                                name="medicalCertificate"
+                                accept=".pdf,image/*"
+                                label="Charger l'attestation PPS (Optionnel)"
+                            />
+                            <FieldError error={state?.errors?.medicalCertificate} />
+                        </div>
+                    )}
+                </article>
+
+                {/* 3. Règlement & cotisation */}
+                <article className="md:col-span-2">
+                    <Title4 className="text-muted-foreground mb-1">Règlement & cotisation</Title4>
+                    <div className="space-y-4">
+                        <div className="grid sm:grid-cols-3 gap-4">
+                            <SelectField
+                                label="Moyen de règlement" required
+                                name="paymentMethod" placeholder="Choisir..."
+                                defaultValue="CASH" error={state?.errors?.paymentMethod}
+                                options={[
+                                    { value: "CASH", label: "Espèces" },
+                                    { value: "CHECK", label: "Chèque" },
+                                    { value: "TRANSFER", label: "Virement Bancaire" },
+                                ]}
+                            />
+                            <SelectField
+                                label="Statut du paiement" required
+                                name="paymentStatus"
+                                defaultValue="PAID" error={state?.errors?.paymentStatus}
+                                options={[
+                                    { value: "PAID", label: "Payé" },
+                                    { value: "PENDING", label: "En attente" },
+                                ]}
+                            />
+                            <SelectField
+                                label="Statut de l'adhésion" required
+                                name="membershipStatus"
+                                defaultValue="VALIDATED" error={state?.errors?.membershipStatus}
+                                options={[
+                                    { value: "VALIDATED", label: "Validée (Actif)" },
+                                    { value: "PENDING", label: "À vérifier (En attente)" },
+                                ]}
+                            />
+                        </div>
+
+                        <div className="grid sm:grid-cols-3 gap-4 items-start">
+                            <div className="relative">
+                                <FormInput
+                                    label="Montant de la cotisation (€)" name="amount" required
+                                    type="number" step="0.01"
+                                    value={amount}
+                                    onChange={(e) => {
+                                        setAmount(e.target.value);
+                                        setIsAmountDirty(true);
+                                    }}
+                                    className="pl-9"
+                                    error={state?.errors?.amount}
+                                />
+                                <Euro className="absolute left-3 top-7.5 w-4 h-4 text-muted-foreground pointer-events-none" />
+                            </div>
+
+                            {isAmountDirty && (
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setIsAmountDirty(false)}
+                                    className="sm:mt-6 justify-self-start text-xs text-primary"
+                                >
+                                    Réinitialiser
+                                </Button>
+                            )}
+                        </div>
+                    </div>
+                </article>
             </div>
 
-            <form action={action} encType="multipart/form-data" className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Form Main Controls */}
-                <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-6">
+            {/* ACTION BAR */}
+            <div className="flex items-center justify-end gap-4 pt-4 sticky bottom-4">
+                <p className="text-sm text-muted-foreground">
+                    {selectedSeason?.name ? `Saison ${selectedSeason.name} · ` : ""}
+                    <span className="font-semibold text-foreground">
+                        {parseFloat(amount || "0").toFixed(2)} €
+                    </span>
+                </p>
+                <Button type="submit" disabled={pending} className="min-w-37.5">
+                    {pending ? (
+                        <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Création...
+                        </>
+                    ) : (
+                        "Créer l'adhésion"
+                    )}
+                </Button>
+            </div>
+        </form>
+    );
+}
 
-                        {/* Section 1: User Selection */}
-                        <div className="space-y-4">
-                            <h2 className="text-sm font-black uppercase tracking-wider text-primary border-b pb-2 flex items-center gap-2">
-                                <UserPlus size={16} /> 1. Sélectionner l'adhérent
-                            </h2>
-                            <div className="space-y-2">
-                                <Label>Chercher un compte utilisateur <span className="text-red-500">*</span></Label>
-                                <SearchAllUsers />
-                                {state?.errors?.userId && (
-                                    <p className="text-xs text-red-500 font-bold italic">{state.errors.userId[0]}</p>
-                                )}
-                            </div>
-                        </div>
+// --- COMPOSANTS UTILITAIRES ---
 
-                        {/* Section 2: Adhesion Parameters */}
-                        <div className="space-y-4 pt-2">
-                            <h2 className="text-sm font-black uppercase tracking-wider text-primary border-b pb-2 flex items-center gap-2">
-                                <ShieldCheck size={16} /> 2. Détails de l'adhésion
-                            </h2>
+type ErrorValue = string[] | string | undefined;
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="seasonId">Saison de l'adhésion <span className="text-red-500">*</span></Label>
-                                    <Select
-                                        name="seasonId"
-                                        value={selectedSeasonId}
-                                        onValueChange={setSelectedSeasonId}
-                                    >
-                                        <SelectTrigger className="rounded-lg">
-                                            <SelectValue placeholder="Sélectionner la saison" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {seasons.map((s) => (
-                                                <SelectItem key={s.id} value={s.id}>
-                                                    Saison {s.name} {s.isOpenForRegistration && "(Active)"}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    {state?.errors?.seasonId && (
-                                        <p className="text-xs text-red-500 font-bold italic">{state.errors.seasonId[0]}</p>
-                                    )}
-                                </div>
+function FieldError({ error }: { error?: ErrorValue }) {
+    if (!error) return null;
+    return <p className="text-red-500 text-xs mt-1">{Array.isArray(error) ? error[0] : error}</p>;
+}
 
-                                <div className="space-y-2">
-                                    <Label htmlFor="type">Type d'adhésion <span className="text-red-500">*</span></Label>
-                                    <Select
-                                        name="type"
-                                        value={membershipType}
-                                        onValueChange={setMembershipType}
-                                    >
-                                        <SelectTrigger className="rounded-lg">
-                                            <SelectValue placeholder="Sélectionner le type" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="INDIVIDUAL">Individuel</SelectItem>
-                                            <SelectItem value="COUPLE">Couple</SelectItem>
-                                            <SelectItem value="YOUNG">Jeune (-18 ans)</SelectItem>
-                                            <SelectItem value="LICENSE_RUNNING">Licence Running FFA</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    {state?.errors?.type && (
-                                        <p className="text-xs text-red-500 font-bold italic">{state.errors.type[0]}</p>
-                                    )}
-                                </div>
-                            </div>
+interface FormInputProps extends Omit<React.ComponentProps<"input">, "name"> {
+    label: string;
+    name: string;
+    error?: ErrorValue;
+}
 
-                            {/* Section Couple: Partner Selector */}
-                            {membershipType === "COUPLE" && (
-                                <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                                    <div className="space-y-2">
-                                        <Label>Chercher le conjoint / partenaire <span className="text-red-500">*</span></Label>
-                                        <p className="text-xs text-slate-500 italic">Un deuxième dossier d'adhésion Couple sera automatiquement créé pour ce partenaire.</p>
-                                        <SearchUser />
-                                        {state?.errors?.partnerUserId && (
-                                            <p className="text-xs text-red-500 font-bold italic">{state.errors.partnerUserId[0]}</p>
-                                        )}
-                                    </div>
+function FormInput({ label, name, error, required, ...inputProps }: FormInputProps) {
+    return (
+        <div>
+            <Field>
+                <FieldLabel>
+                    {label}
+                    {required && <span className="text-red-500"> *</span>}
+                </FieldLabel>
+                <Input id={name} name={name} {...inputProps} />
+            </Field>
+            <FieldError error={error} />
+        </div>
+    );
+}
 
-                                    {/* Partner details: FFA or Certificate */}
-                                    <div className="space-y-4 pt-3 border-t border-slate-200">
-                                        <div className="flex items-center justify-between gap-4 p-3 bg-white border rounded-lg shadow-sm">
-                                            <div className="space-y-0.5">
-                                                <Label htmlFor="partner-has-license-switch" className="text-xs">Partenaire licencié FFA ?</Label>
-                                                <p className="text-[10px] text-slate-500 italic">Cochez si le partenaire a déjà une licence active.</p>
-                                            </div>
-                                            <Switch
-                                                id="partner-has-license-switch"
-                                                checked={partnerHasLicense}
-                                                onCheckedChange={setPartnerHasLicense}
-                                                type="button"
-                                            />
-                                        </div>
+interface SelectFieldProps {
+    label: string;
+    name: string;
+    options: { value: string; label: string }[];
+    placeholder?: string;
+    required?: boolean;
+    value?: string;
+    defaultValue?: string;
+    onValueChange?: (value: string) => void;
+    error?: ErrorValue;
+}
 
-                                        {partnerHasLicense ? (
-                                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 animate-in fade-in duration-200">
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="partnerFfaLicenseNumber">N° licence FFA du partenaire</Label>
-                                                    <Input
-                                                        id="partnerFfaLicenseNumber"
-                                                        name="partnerFfaLicenseNumber"
-                                                        placeholder="Ex: 1234567"
-                                                        className="rounded-lg bg-white"
-                                                    />
-                                                    {state?.errors?.partnerFfaLicenseNumber && (
-                                                        <p className="text-xs text-red-500 font-bold italic">{state.errors.partnerFfaLicenseNumber[0]}</p>
-                                                    )}
-                                                </div>
-                                                <div className="space-y-2">
-                                                    <Label htmlFor="partnerPreviousClub">Club précédent du partenaire</Label>
-                                                    <Input
-                                                        id="partnerPreviousClub"
-                                                        name="partnerPreviousClub"
-                                                        placeholder="Nom du club"
-                                                        className="rounded-lg bg-white"
-                                                    />
-                                                    {state?.errors?.partnerPreviousClub && (
-                                                        <p className="text-xs text-red-500 font-bold italic">{state.errors.partnerPreviousClub[0]}</p>
-                                                    )}
-                                                </div>
-                                            </div>
-                                        ) : (
-                                            <div className="space-y-2 animate-in fade-in duration-200">
-                                                <FileInput
-                                                    id="partnerMedicalCertificate"
-                                                    name="partnerMedicalCertificate"
-                                                    accept=".pdf,image/*"
-                                                    label="Attestation PPS du partenaire (Optionnel)"
-                                                />
-                                                {state?.errors?.partnerMedicalCertificate && (
-                                                    <p className="text-xs text-red-500 font-bold italic">{state.errors.partnerMedicalCertificate[0]}</p>
-                                                )}
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
+function SelectField({ label, name, options, placeholder, required, error, ...selectProps }: SelectFieldProps) {
+    return (
+        <div>
+            <FieldLabel>
+                {label}
+                {required && <span className="text-red-500"> *</span>}
+            </FieldLabel>
+            <Select name={name} {...selectProps}>
+                <SelectTrigger className="w-full mt-1">
+                    <SelectValue placeholder={placeholder} />
+                </SelectTrigger>
+                <SelectContent>
+                    {options.map(o => (
+                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            <FieldError error={error} />
+        </div>
+    );
+}
 
-                            {/* Details Adhérent Principal */}
-                            <div className="space-y-4 pt-2 border-t border-slate-100">
-                                <h3 className="text-xs font-black uppercase text-slate-400 tracking-wider">
-                                    Dossier Adhérent Principal
-                                </h3>
+interface LicenseSwitchProps {
+    id: string;
+    label: string;
+    description: string;
+    checked: boolean;
+    onCheckedChange: (checked: boolean) => void;
+}
 
-                                <div className="flex items-center justify-between gap-4 p-3 bg-slate-50 border rounded-lg">
-                                    <div className="space-y-0.5">
-                                        <Label htmlFor="has-license-switch" className="text-xs">Licencié FFA ?</Label>
-                                        <p className="text-[10px] text-slate-500 italic">Cochez si l'adhérent a déjà une licence active.</p>
-                                    </div>
-                                    <Switch
-                                        id="has-license-switch"
-                                        checked={hasLicense}
-                                        onCheckedChange={setHasLicense}
-                                        type="button"
-                                    />
-                                </div>
-
-                                {hasLicense ? (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 animate-in fade-in duration-200">
-                                        <div className="space-y-2">
-                                            <Label htmlFor="ffaLicenseNumber">Numéro de licence FFA</Label>
-                                            <Input
-                                                id="ffaLicenseNumber"
-                                                name="ffaLicenseNumber"
-                                                placeholder="Ex: 1234567"
-                                                className="rounded-lg"
-                                            />
-                                            {state?.errors?.ffaLicenseNumber && (
-                                                <p className="text-xs text-red-500 font-bold italic">{state.errors.ffaLicenseNumber[0]}</p>
-                                            )}
-                                        </div>
-                                        <div className="space-y-2">
-                                            <Label htmlFor="previousClub">Club précédent / mutation</Label>
-                                            <Input
-                                                id="previousClub"
-                                                name="previousClub"
-                                                placeholder="Nom du club"
-                                                className="rounded-lg"
-                                            />
-                                            {state?.errors?.previousClub && (
-                                                <p className="text-xs text-red-500 font-bold italic">{state.errors.previousClub[0]}</p>
-                                            )}
-                                        </div>
-                                    </div>
-                                ) : (
-                                    <div className="space-y-2 animate-in fade-in duration-200">
-                                        <FileInput
-                                            id="medicalCertificate"
-                                            name="medicalCertificate"
-                                            accept=".pdf,image/*"
-                                            label="Charger l'attestation PPS (Optionnel)"
-                                        />
-                                        {state?.errors?.medicalCertificate && (
-                                            <p className="text-xs text-red-500 font-bold italic">{state.errors.medicalCertificate[0]}</p>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Section 3: Payment Configuration */}
-                        <div className="space-y-4 pt-2">
-                            <h2 className="text-sm font-black uppercase tracking-wider text-primary border-b pb-2 flex items-center gap-2">
-                                <CreditCard size={16} /> 3. Règlement & Cotisation
-                            </h2>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <div className="space-y-2">
-                                    <Label htmlFor="paymentMethod">Moyen de règlement <span className="text-red-500">*</span></Label>
-                                    <Select name="paymentMethod" defaultValue="CASH">
-                                        <SelectTrigger className="rounded-lg">
-                                            <SelectValue placeholder="Choisir..." />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="CHECK">Chèque</SelectItem>
-                                            <SelectItem value="TRANSFER">Virement Bancaire</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    {state?.errors?.paymentMethod && (
-                                        <p className="text-xs text-red-500 font-bold italic">{state.errors.paymentMethod[0]}</p>
-                                    )}
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="paymentStatus">Statut du paiement <span className="text-red-500">*</span></Label>
-                                    <Select name="paymentStatus" defaultValue="PAID">
-                                        <SelectTrigger className="rounded-lg">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="PAID">Payé</SelectItem>
-                                            <SelectItem value="PENDING">En attente</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    {state?.errors?.paymentStatus && (
-                                        <p className="text-xs text-red-500 font-bold italic">{state.errors.paymentStatus[0]}</p>
-                                    )}
-                                </div>
-
-                                <div className="space-y-2">
-                                    <Label htmlFor="membershipStatus">Statut de l'adhésion <span className="text-red-500">*</span></Label>
-                                    <Select name="membershipStatus" defaultValue="VALIDATED">
-                                        <SelectTrigger className="rounded-lg">
-                                            <SelectValue />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="VALIDATED">Validée (Actif)</SelectItem>
-                                            <SelectItem value="PENDING">À vérifier (En attente)</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    {state?.errors?.membershipStatus && (
-                                        <p className="text-xs text-red-500 font-bold italic">{state.errors.membershipStatus[0]}</p>
-                                    )}
-                                </div>
-                            </div>
-
-                            {/* Custom Amount field */}
-                            <div className="space-y-2 pt-2">
-                                <Label htmlFor="amount" className="flex items-center gap-1">
-                                    Montant de la cotisation (€) <span className="text-red-500">*</span>
-                                </Label>
-                                <div className="flex items-center gap-2">
-                                    <div className="relative flex-1">
-                                        <Input
-                                            id="amount"
-                                            name="amount"
-                                            type="number"
-                                            step="0.01"
-                                            value={amount}
-                                            onChange={handleAmountChange}
-                                            className="pl-9 rounded-lg"
-                                        />
-                                        <Euro className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-                                    </div>
-                                    {isAmountDirty && (
-                                        <Button
-                                            type="button"
-                                            variant="ghost"
-                                            size="sm"
-                                            onClick={handleResetAmount}
-                                            className="text-xs text-primary font-bold hover:bg-slate-50"
-                                        >
-                                            Réinitialiser
-                                        </Button>
-                                    )}
-                                </div>
-                                {state?.errors?.amount && (
-                                    <p className="text-xs text-red-500 font-bold italic">{state.errors.amount[0]}</p>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Sidebar summary / Submit button */}
-                <div className="space-y-6">
-                    <div className="bg-white p-6 rounded-xl border border-slate-200 shadow-sm space-y-6 sticky top-6">
-                        <h3 className="font-black text-slate-900 text-base uppercase tracking-wider flex items-center gap-2">
-                            <Info size={16} /> Synthèse
-                        </h3>
-
-                        <div className="space-y-3 text-sm divide-y divide-slate-100">
-                            <div className="flex justify-between py-2">
-                                <span className="text-slate-500">Saison :</span>
-                                <span className="font-bold text-slate-800">
-                                    {seasons.find(s => s.id === selectedSeasonId)?.name || "N/A"}
-                                </span>
-                            </div>
-                            <div className="flex justify-between py-2">
-                                <span className="text-slate-500">Type d'offre :</span>
-                                <span className="font-bold text-slate-800">
-                                    {membershipType === "INDIVIDUAL" && "Individuelle"}
-                                    {membershipType === "COUPLE" && "Couple"}
-                                    {membershipType === "YOUNG" && "Jeune"}
-                                    {membershipType === "LICENSE_RUNNING" && "Licence FFA"}
-                                </span>
-                            </div>
-                            <div className="flex justify-between py-2 items-center">
-                                <span className="text-slate-500">Montant total :</span>
-                                <span className="text-lg font-black text-slate-900 flex items-center">
-                                    {parseFloat(amount || "0").toFixed(2)} €
-                                </span>
-                            </div>
-                        </div>
-
-                        <div className="p-3 bg-blue-50 border border-blue-100 rounded-lg text-xs text-blue-800 leading-relaxed flex gap-2">
-                            <Info size={16} className="shrink-0 mt-0.5" />
-                            <span>
-                                L'adhésion créée manuellement n'exige pas d'attestation PPS. Le paiement est généré instantanément selon vos choix.
-                            </span>
-                        </div>
-
-                        <Button
-                            type="submit"
-                            disabled={pending}
-                            className="w-full py-6 rounded-lg font-bold transition-all hover:scale-[1.02] active:scale-[0.98]"
-                        >
-                            {pending ? (
-                                <>
-                                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                    Création...
-                                </>
-                            ) : (
-                                "Créer l'adhésion"
-                            )}
-                        </Button>
-                    </div>
-                </div>
-            </form>
+function LicenseSwitch({ id, label, description, checked, onCheckedChange }: LicenseSwitchProps) {
+    return (
+        <div className="flex items-center justify-between gap-4">
+            <div className="space-y-0.5">
+                <label htmlFor={id} className="text-sm font-medium">{label}</label>
+                <p className="text-muted-foreground text-xs">{description}</p>
+            </div>
+            <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} type="button" />
         </div>
     );
 }

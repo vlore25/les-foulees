@@ -1,13 +1,16 @@
 "use client"
 
 import { useState, useTransition } from "react";
-import { Search, Calendar, UserPlus, Send, Copy } from "lucide-react";
-import { Input } from "@/components/ui/input";
+import { Calendar, UserPlus, Send, Copy, User, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Invitation } from "@prisma/client";
 import { resendInviteAction } from "../user.action";
 import { toast } from "sonner";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import InputSearch from "@/components/ui/InputSearch";
+import EmptyCategory from "@/components/common/feedback/EmptyCategory";
+import { BodyDetail } from "@/components/ui/typography";
 
 function CopyLinkButton({ token }: { token: string }) {
     const handleCopy = () => {
@@ -17,7 +20,7 @@ function CopyLinkButton({ token }: { token: string }) {
     };
 
     return (
-        <Button variant="outline" size="icon" onClick={handleCopy} className="h-8 w-8 text-slate-500 hover:text-primary" title="Copier le lien d'invitation">
+        <Button variant="ghost" size="icon" onClick={handleCopy} className="h-8 w-8 text-slate-500 hover:text-primary" title="Copier le lien d'invitation">
             <Copy size={14} />
         </Button>
     );
@@ -38,7 +41,7 @@ function ResendButton({ email }: { email: string }) {
     };
 
     return (
-        <Button variant="outline" size="sm" onClick={handleResend} disabled={isPending} className="h-8">
+        <Button size="sm" onClick={handleResend} disabled={isPending}>
             <Send size={14} className="mr-2" />
             {isPending ? 'Envoi...' : 'Renvoyer'}
         </Button>
@@ -48,23 +51,22 @@ function ResendButton({ email }: { email: string }) {
 export default function AdminInvitesListClient({ invitations }: { invitations: Invitation[] }) {
     const [search, setSearch] = useState("");
 
-    const filteredInvites = invitations.filter(invite => 
-        (invite.email.toLowerCase().includes(search.toLowerCase()))
+    const filteredInvites = invitations.filter(invite =>
+        invite.email.toLowerCase().includes(search.toLowerCase())
     );
 
     return (
         <div className="space-y-6">
-            <div className="flex items-center justify-between">
-                <div className="relative max-w-md w-full">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                    <Input 
-                        placeholder="Rechercher une invitation..." 
-                        className="pl-10 h-10 bg-white border-slate-200 rounded-md"
+            <div className="flex flex-col gap-2 md:flex-row md:items-center">
+                <div className="w-full lg:max-w-md">
+                    <InputSearch
+                        placeholder="Rechercher une invitation"
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={setSearch}
                     />
                 </div>
-                <Button asChild className="ml-4 rounded-md">
+
+                <Button asChild className="w-full md:w-auto">
                     <Link href="/admin/utilisateurs/inviter">
                         <UserPlus size={16} className="mr-2" />
                         Nouveau membre
@@ -72,33 +74,34 @@ export default function AdminInvitesListClient({ invitations }: { invitations: I
                 </Button>
             </div>
 
-            <div className="divide-y divide-slate-100 bg-white border border-slate-200 rounded-md">
-                {filteredInvites.map((invite) => (
-                    <div
-                        key={invite.id}
-                        className="flex items-center justify-between p-4 hover:bg-slate-50 transition-colors"
-                    >
-                        <div className="flex items-center gap-4">
-                            <div>
-                                <h3 className="font-bold text-slate-900 text-sm tracking-tight">
-                                    {invite.email}
-                                </h3>
-                                <div className="flex items-center gap-2 text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
-                                    <Calendar size={12} className="text-primary/50" />
-                                    <span>Créée le {new Date(invite.createdAt).toLocaleDateString('fr-FR')}</span>
-                                </div>
+            {filteredInvites.map((invite) => (
+                <div
+                    key={invite.id}
+                    className="flex justify-between hover:bg-accent transition-colors text-left group w-full lg:max-w-md"
+                >
+                    <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex flex-col min-w-0">
+                            <div className="text-slate-900 text-sm tracking-tight truncate">
+                                {invite.email}
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <Calendar size={15} className="text-primary" />
+                                <BodyDetail>
+                                    Créée le {new Date(invite.createdAt).toLocaleDateString('fr-FR')}
+                                </BodyDetail>
                             </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                            <CopyLinkButton token={invite.token} />
-                            <ResendButton email={invite.email} />
-                        </div>
                     </div>
-                ))}
-            </div>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                        <CopyLinkButton token={invite.token} />
+                        <ResendButton email={invite.email} />
+                    </div>
+                </div>
+            ))}
 
             {filteredInvites.length === 0 && (
-                <p className="text-center py-10 text-slate-400 font-bold italic uppercase text-xs">Aucune invitation trouvée</p>
+                <EmptyCategory emptyIcon={User} text="Aucune invitation trouvée" />
             )}
         </div>
     );

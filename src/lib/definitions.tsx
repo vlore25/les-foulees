@@ -14,6 +14,15 @@ export const emailSchema = z
   .toLowerCase()
   .pipe(z.email({ message: 'Email invalide.' }));
 
+export const urlSchema = z.object({
+  link: z
+    .string({ message: "Une lien est requis" })
+    .trim()
+    .toLowerCase()
+    .url({ message: "Le lien n’est pas valide" })
+})
+
+
 export const passwordSchema = z.string({ message: "Le mot de passe est requis." })
   .min(8, "Le mot de passe doit faire 8 caractères minimum")
   .regex(/[A-Z]/, "Au moins une majuscule requise")

@@ -1,16 +1,19 @@
+import PageContentAdmin from "@/components/common/PageContentAdmin";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Title2 } from "@/components/ui/title2";
 import AdminUsersList from "@/src/features/users/admin/user-gestion/AdminUsersList";
+import { getAllUsersAdminList } from "@/src/features/users/dal";
 import AdminInvitesList from "@/src/features/users/invite/AdminInvitesList";
 
-export default function UsersPage() {
+export default async function UsersPage() {
+
+  const users = await getAllUsersAdminList()
   //Tabs elements
   const tabsContent = [
     {
       name: 'Gestion de utilisateurs',
       value: 'user-gestion',
       content: (
-        <AdminUsersList />
+        <AdminUsersList users={users} />
       )
     },
     {
@@ -22,15 +25,13 @@ export default function UsersPage() {
     },
   ]
   return (
-    <div className='flex flex-col space-y-4 w-full'>
-      <Title2>Gestion des utilisateurs</Title2>
-      <Tabs defaultValue='user-gestion' className='gap-4'>
-        <TabsList className='bg-background'>
+    <PageContentAdmin title="Gestion des utilisateurs">
+      <Tabs defaultValue='user-gestion'>
+        <TabsList>
           {tabsContent.map(tab => (
             <TabsTrigger
               key={tab.value}
               value={tab.value}
-              className=''
             >
               {tab.name}
             </TabsTrigger>
@@ -42,6 +43,6 @@ export default function UsersPage() {
           </TabsContent>
         ))}
       </Tabs>
-    </div>
+    </PageContentAdmin>
   );
 }

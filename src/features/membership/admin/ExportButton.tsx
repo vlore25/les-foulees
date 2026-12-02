@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Download } from "lucide-react";
 
 interface ExportButtonProps {
-    data: any[]; 
+    data: any[];
     filename?: string;
 }
 
@@ -18,24 +18,24 @@ export default function ExportButton({ data, filename = "adherents.csv" }: Expor
 
         // 1. Définir les en-têtes du CSV
         const headers = [
-            "Nom", 
-            "Prénom", 
-            "Email", 
-            "Téléphone", 
+            "Nom",
+            "Prénom",
+            "Email",
+            "Téléphone",
             "Date Naissance",
             "Adresse",
             "Code Postal",
             "Ville",
-            "Saison", 
-            "Type Licence", 
-            "Numéro FFA", 
-            "Statut Paiement", 
-            "Montant", 
+            "Saison",
+            "Type Licence",
+            "Numéro FFA",
+            "Statut Paiement",
+            "Montant",
             "Statut Dossier"
         ];
 
         const rows = data.map(row => [
-            `"${row.user.lastname}"`, 
+            `"${row.user.lastname}"`,
             `"${row.user.name}"`,
             row.user.email,
             row.user.phone || "",
@@ -52,7 +52,7 @@ export default function ExportButton({ data, filename = "adherents.csv" }: Expor
         ]);
 
         const csvContent = [
-            "\uFEFF" + headers.join(";"), 
+            "\uFEFF" + headers.join(";"),
             ...rows.map(r => r.join(";"))
         ].join("\n");
 
@@ -67,9 +67,8 @@ export default function ExportButton({ data, filename = "adherents.csv" }: Expor
     };
 
     return (
-        <Button variant="outline" onClick={handleExport} className="gap-2">
+        <Button variant="ghost" onClick={handleExport}>
             <Download className="w-4 h-4" />
-            Exporter CSV
         </Button>
     );
 }

@@ -1,5 +1,5 @@
 import PageContentMembers from '@/components/common/PageContentMembers';
-import { ProfileForm } from '@/src/features/account/components/forms/AccountUpdateForm';
+import { ProfileForm } from '@/src/features/account/components/AccountUpdateForm';
 import { getProfile } from '@/src/features/account/dal';
 import { getSession } from '@/src/lib/session';
 import { redirect } from 'next/navigation';
@@ -17,10 +17,11 @@ export default async function ProfilePage() {
     return <div>Profil introuvable</div>;
   }
 
-  return(
+  return (
     <PageContentMembers
       title="Informations du membre"
-      pageContent={<ProfileForm key={user.email} defaultValues={user} />}
-    />
+    >
+      <ProfileForm key={user.email} profileData={user} />
+    </PageContentMembers>
   )
 }

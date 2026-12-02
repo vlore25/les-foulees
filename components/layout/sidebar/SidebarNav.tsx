@@ -26,7 +26,7 @@ export function SidebarNav({ type, isAdmin }: SidebarNavProps) {
   const navItems = type === "ADMIN" ? ItemsNavAdmin : ItemsNavUser;
 
   return (
-    <SidebarContent className="pt-4">
+    <SidebarContent className="pt-2">
       {navItems.map((section) => {
         if (section.adminOnly && !isAdmin) {
           return null;

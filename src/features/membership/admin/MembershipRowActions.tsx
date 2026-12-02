@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useTransition } from "react"
+import { Suspense, useState, useTransition } from "react"
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -18,18 +18,22 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { MoreHorizontal, CheckCircle, XCircle, Loader2, Banknote, Trash2, Eye, Calendar, User, FileText, Activity, StickyNote } from "lucide-react";
+import { MoreHorizontal, CheckCircle, XCircle, Loader2, Banknote, Trash2, Eye, User, FileText, StickyNote } from "lucide-react";
 import { validateMembershipAction, refuseMembershipAction, deleteMembershipAction, getMembershipDetailsAction } from "../memberships.actions";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { TypographyH3, TypographyP, TypographyDetail } from "@/components/ui/typography";
 import { UserName } from "@/components/ui/user-name";
 import { Badge } from "@/components/ui/badge";
+import { BodyDescription, BodyDetail, BodyP, Title3, Title4 } from "@/components/ui/typography";
+import ErrorCard from "@/components/common/feedback/ErrorCard";
+import ErrorText from "@/components/common/feedback/ErrorText";
+import DownloadLink from "@/components/ui/DownloadLink";
+import { cn } from "@/src/lib/utils";
 
 interface MembershipRowActionsProps {
     id: string;
     status: string;
-    paymentStatus?: string; 
+    paymentStatus?: string;
 }
 
 export default function MembershipRowActions({ id, status, paymentStatus }: MembershipRowActionsProps) {
@@ -82,14 +86,12 @@ export default function MembershipRowActions({ id, status, paymentStatus }: Memb
     return (
         <>
             <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="h-8 w-8 p-0" aria-label="Actions sur l'adhésion">
-                        <MoreHorizontal className="h-4 w-4" />
+                <DropdownMenuTrigger asChild className="my-5">
+                    <Button aria-label="Actions sur l'adhésion">
+                        Traiter le dossier
                     </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-
-                    {/* Action de détails */}
                     <DropdownMenuItem
                         onSelect={async (e) => {
                             e.preventDefault();
@@ -103,7 +105,6 @@ export default function MembershipRowActions({ id, status, paymentStatus }: Memb
                                 setIsLoadingDetails(false);
                             }
                         }}
-                        className="text-blue-600 focus:text-blue-700 focus:bg-blue-50 cursor-pointer"
                     >
                         <Eye className="mr-2 h-4 w-4" />
                         Voir les détails
@@ -212,106 +213,76 @@ export default function MembershipRowActions({ id, status, paymentStatus }: Memb
                 </AlertDialogContent>
             </AlertDialog>
 
-            {/* Dialog Détails */}
             <Dialog open={isDetailsOpen} onOpenChange={setIsDetailsOpen}>
-                <DialogContent className="sm:max-w-[600px] rounded-md border-none shadow-2xl max-h-[90vh] overflow-y-auto">
-                    <DialogHeader className="border-b pb-4">
+                <DialogContent className=" max-h-[90vh] overflow-y-auto">
+                    <DialogHeader>
                         <DialogTitle>Détails de la demande</DialogTitle>
                     </DialogHeader>
-
                     {isLoadingDetails ? (
                         <div className="flex justify-center items-center py-12">
                             <Loader2 className="w-8 h-8 animate-spin text-primary" />
                         </div>
                     ) : details ? (
-                        <div className="space-y-6 pt-4">
-                            <div className="grid grid-cols-2-1 lg:grid-cols-2 items-center justify-between">
-                                <div className="space-y-1">
-                                    <UserName name={details.user.name} lastname={details.user.lastname} className="text-xl" />
-                                    <TypographyDetail className="block text-slate-500">
-                                        Demande créée le {new Date(details.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                                    </TypographyDetail>
-                                    <TypographyDetail className="block text-slate-500">
-                                        Dernière modification le {new Date(details.updatedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
-                                    </TypographyDetail>
+                        <div className="space-y-6">
+                            <div className="flex flex-col">
+                                <div className="flex justify-between">
+                                    <span className="font-semibold">{details.user.name} {details.user.lastname}</span>
+                                    <span
+                                        className={
+                                            cn(
+                                                details.status === 'VALIDATED'
+                                                    ? 'text-green-600'
+                                                    : details.status === 'REJECTED'
+                                                        ? 'text-red-600'
+                                                        : 'text-yellow-600', "font-bold")
+                                        }
+                                    >
+                                        {details.status === 'VALIDATED' ? 'Validé' : details.status === 'REJECTED' ? 'Refusé' : 'À vérifier'}
+                                    </span>
                                 </div>
-                                <Badge variant={details.status === 'VALIDATED' ? 'default' : details.status === 'REJECTED' ? 'destructive' : 'secondary'} className="px-3 py-1 text-xs">
-                                    {details.status === 'VALIDATED' ? 'Validé' : details.status === 'REJECTED' ? 'Refusé' : 'À vérifier'}
-                                </Badge>
+                                <div className="flex flex-col space-y-1">
+                                    <BodyDetail >
+                                        Demande créée le {new Date(details.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                    </BodyDetail>
+                                    <BodyDetail>
+                                        Dernière modification le {new Date(details.updatedAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                                    </BodyDetail>
+                                </div>
                             </div>
 
-                            <div className="grid grid-cols-2-1 lg:grid-cols-2 gap-8">
-                                <div className="space-y-3">
-                                    <div className="flex items-center gap-2 text-primary border-b border-primary/10 pb-2">
-                                        <User size={18} />
-                                        <TypographyH3 className="text-primary text-lg">Contact</TypographyH3>
-                                    </div>
+                            <div className="flex flex-col space-y-4">
+                                <div className="space-y-2">
+                                    <Title4 className="text-muted-foreground">Contact</Title4>
                                     <div className="space-y-1">
-                                        <TypographyP className="text-sm font-medium">{details.user.email}</TypographyP>
-                                        <TypographyP className="text-sm font-medium">{details.user.phone || "Pas de téléphone"}</TypographyP>
-                                        <TypographyP className="text-sm font-medium">{details.user.address}, {details.user.zipCode} {details.user.city}</TypographyP>
+                                        <BodyDescription className="text-sm font-medium">{details.user.email}</BodyDescription>
+                                        <BodyDescription className="text-sm font-medium">{details.user.phone || "Pas de téléphone"}</BodyDescription>
+                                        <BodyDescription className="text-sm font-medium">{details.user.address}, {details.user.zipCode} {details.user.city}</BodyDescription>
                                     </div>
                                 </div>
-
-                                <div className="space-y-3">
-                                    <div className="flex items-center gap-2 text-primary border-b border-primary/10 pb-2">
-                                        <StickyNote size={18} />
-                                        <TypographyH3 className="text-primary text-lg">Type d'adhésion</TypographyH3>
-                                    </div>
+                                <div className="space-y-2">
+                                    <Title4 className="text-muted-foreground">Type d'adhésion</Title4>
                                     <div className="space-y-1">
-                                        <TypographyP className="text-sm font-bold text-slate-800">
-                                            {formatMembershipType(details.type)}
-                                        </TypographyP>
+                                        <BodyDescription >{formatMembershipType(details.type)}</BodyDescription>
                                         {details.ffaLicenseNumber && (
-                                            <TypographyP className="text-sm text-slate-600">Licence FFA: {details.ffaLicenseNumber}</TypographyP>
+                                            <BodyDescription >N° Licence : {details.ffaLicenseNumber}</BodyDescription>
+                                        )}
+                                        {details.partner && (
+                                            <BodyDescription>Partenaire : {details.partner.user.name} {details.partner.user.lastname}</BodyDescription>
                                         )}
                                         {details.previousClub && (
-                                            <TypographyP className="text-sm text-slate-600">Ancien club: {details.previousClub}</TypographyP>
+                                            <BodyDescription>Ancien club : {details.previousClub}</BodyDescription>
                                         )}
                                     </div>
                                 </div>
-                            </div>
-
-                            {/* Section Document / PPS */}
-                            <div className="space-y-3">
-                                <div className="flex items-center gap-2 text-primary border-b border-primary/10 pb-2">
-                                    <FileText size={18} />
-                                    <TypographyH3 className="text-primary text-lg">Document médical / Licence</TypographyH3>
-                                </div>
-                                {(details.type === 'LICENSE_RUNNING' || details.ffaLicenseNumber) ? (
-                                    <div className="space-y-1">
-                                        <TypographyP className="text-sm font-bold text-blue-600">Licence FFA</TypographyP>
-                                        <TypographyP className="text-sm text-slate-600">N° {details.ffaLicenseNumber || "Non renseigné"}</TypographyP>
+                                {details.certificateUrl ? (
+                                    <div className="space-y-2">
+                                        <Title4 className="text-muted-foreground">Justificatif</Title4>
+                                        <DownloadLink url={details.certificateUrl} text="Consulter l'attestation PPS" />
                                     </div>
                                 ) : (
-                                    <div className="space-y-1">
-                                        <TypographyP className="text-sm font-bold text-slate-700">Attestation PPS</TypographyP>
-                                        {details.certificateUrl ? (
-                                            <a
-                                                href={details.certificateUrl}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline bg-primary/5 px-3 py-1.5 rounded-md transition-colors"
-                                            >
-                                                Consulter l'attestation PPS
-                                            </a>
-                                        ) : (
-                                            <TypographyP className="text-sm font-bold text-red-500 uppercase italic">Document manquant</TypographyP>
-                                        )}
-                                    </div>
+                                    <ErrorText>Document manquant</ErrorText>
                                 )}
                             </div>
-
-                            {details.partner && (
-                                <div className="space-y-3">
-                                    <div className="flex items-center gap-2 text-primary border-b border-primary/10 pb-2">
-                                        <User size={18} />
-                                        <TypographyH3 className="text-primary text-lg">Partenaire (Couple)</TypographyH3>
-                                    </div>
-                                    <UserName name={details.partner.user.name} lastname={details.partner.user.lastname} className="text-sm" />
-                                </div>
-                            )}
-
                         </div>
                     ) : (
                         <div className="py-12 text-center text-slate-500">

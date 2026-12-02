@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'93b5fca6fe2eaa08c810ea7d6259b9894cbff249956900af1c9c2b65a42063dd'>;
+  StorageHashBase<'98c2e0bcce84aa742f3bed6f8ef1c518b71255de53caa0f56c3f62b2593b1d3c'>;
 export type ExecutionHash =
   ExecutionHashBase<'502d80180a1105770f0ff0f2287b90f2c9375bbd02a4f505537278c9ff7d814d'>;
 export type ProfileHash =
@@ -371,6 +371,7 @@ export namespace Models {
     dateStart: FieldOutputTypes['public']['Event']['dateStart'];
     description: FieldOutputTypes['public']['Event']['description'];
     distances: FieldOutputTypes['public']['Event']['distances'];
+    googlePhotosLink: FieldOutputTypes['public']['Event']['googlePhotosLink'];
     id: FieldOutputTypes['public']['Event']['id'];
     imgUrl: FieldOutputTypes['public']['Event']['imgUrl'];
     isFeatured: FieldOutputTypes['public']['Event']['isFeatured'];
@@ -591,6 +592,12 @@ type ContractBase = Omit<
                   readonly codecId: 'pg/text@1';
                   readonly nullable: true;
                   readonly many: { readonly elementNullable: true };
+                };
+                readonly googlePhotosLink: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
                 };
                 readonly id: {
                   readonly dataType: 'pg/text';
@@ -1641,6 +1648,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
                 readonly many: { readonly elementNullable: true };
               };
+              readonly googlePhotosLink: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -1714,6 +1725,7 @@ type ContractBase = Omit<
                 readonly dateStart: { readonly column: 'dateStart' };
                 readonly description: { readonly column: 'description' };
                 readonly distances: { readonly column: 'distances' };
+                readonly googlePhotosLink: { readonly column: 'googlePhotosLink' };
                 readonly id: { readonly column: 'id' };
                 readonly imgUrl: { readonly column: 'imgUrl' };
                 readonly isFeatured: { readonly column: 'isFeatured' };

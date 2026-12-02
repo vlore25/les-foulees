@@ -37,8 +37,8 @@ export default function SeasonFilter({ seasons, currentSeasonId }: SeasonFilterP
   }
 
   return (
-    <div className="w-[250px]">
-      <Select 
+    <div className="w-full">
+      <Select
         value={optimisticSeasonId || ""}
         onValueChange={handleValueChange}
       >
@@ -48,10 +48,7 @@ export default function SeasonFilter({ seasons, currentSeasonId }: SeasonFilterP
         <SelectContent>
           {seasons.map((s) => (
             <SelectItem key={s.id} value={s.id}>
-              {/* On coupe le texte s'il est trop long */}
-              <span className="truncate block max-w-[200px]">
-                  {s.name || "Saison sans nom"} {s.isOpenForRegistration && "(Active)"}
-              </span>
+              {s.name || "Saison sans nom"} {s.isOpenForRegistration && "(Active)"}
             </SelectItem>
           ))}
         </SelectContent>

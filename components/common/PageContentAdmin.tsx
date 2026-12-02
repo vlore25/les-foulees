@@ -1,16 +1,24 @@
 import { ReactNode } from "react";
-import { Title2 } from "../ui/title2";
+import { Title1 } from "../ui/typography";
+import { ReturnLink } from "../ui/ReturnLink";
 
 interface PageContentAdminProps {
-    title: string;
-    children: ReactNode; 
+    title?: string;
+    returnUrl?: string;
+    returnName?: string;
+    children: ReactNode;
 }
 
-export default function PageContentAdmin({ title, children }: PageContentAdminProps) {
+export default function PageContentAdmin({ title, returnUrl, returnName, children }: PageContentAdminProps) {
     return (
-        <section className="px-1 flex flex-col space-y-3">
-            <Title2>{title}</Title2>
+        <section className="flex flex-col space-y-4 mt-1">
+            <div className="py-2">
+                {returnUrl && <ReturnLink href={"/admin" + returnUrl} text={returnName} />}
+                <Title1 className="capitalize">{title}</Title1>
+            </div>
             {children}
         </section>
     );
 }
+
+

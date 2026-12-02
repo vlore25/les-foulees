@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { getLegalDocById } from "@/src/features/docs/dal";
 import LegalDocForm from "@/src/features/docs/components/admin/LegalDocsForm";
+import PageContentAdmin from "@/components/common/PageContentAdmin";
 
 interface PageProps {
     params: Promise<{
@@ -21,19 +22,8 @@ export default async function EditLegalDocPage({ params }: PageProps) {
     }
 
     return (
-        <div>
-            <div className="mb-6">
-                <Button variant="ghost" asChild>
-                    <Link href="/admin/documents" className="flex items-center gap-2">
-                        <ArrowLeft className="h-4 w-4" />
-                        Retour aux documents
-                    </Link>
-                </Button>
-            </div>
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold">Modifier le document</h1>
-            </div>
+        <PageContentAdmin title="Modifier le document" returnName="aux documents" returnUrl="/documents">
             <LegalDocForm doc={legalDoc} />
-        </div>
+        </PageContentAdmin>
     );
 }

@@ -19,16 +19,12 @@ export default async function AdhesionPage() {
   ]);
 
   return (
-    <PageContentMembers
-      title="Adhésion"
-      pageContent={
-        <UserMembershipDashboard
-          user={user}
-          season={season}
-          membership={membership}
-        />
-      }
-    />
+    <PageContentMembers title="Adhésion">
+      <UserMembershipDashboard
+        user={user}
+        season={season}
+        membership={membership} />
+    </PageContentMembers>
 
   );
 }

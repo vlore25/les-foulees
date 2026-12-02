@@ -1,5 +1,6 @@
 // app/admin/adherants/page.tsx
-import MembershipsList from "@/src/features/membership/admin/MembershipsList";
+import PageContentAdmin from "@/components/common/PageContentAdmin";
+import Memberships from "@/src/features/membership/admin/Memberships";
 
 // Dans Next.js 15, searchParams est une Promise
 export default async function adherantsPage({
@@ -8,8 +9,8 @@ export default async function adherantsPage({
   searchParams: Promise<{ seasonId?: string }>;
 }) {
   return (
-    <div>
-      <MembershipsList searchParams={searchParams} />
-    </div>
+    <PageContentAdmin title="Gestion d'adhésions">
+      <Memberships searchParams={searchParams} />
+    </PageContentAdmin>
   );
 }

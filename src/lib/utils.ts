@@ -27,18 +27,56 @@ export function formatEventType(eventType: string): string {
 
   return mapping[eventType];
 }
+function parseDate(input: Date | string): Date {
+  if (input instanceof Date) return input;
+
+  let s = input.trim();
+
+  // "2026-07-20 13:31:36.944" -> ISO 8601
+  if (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}/.test(s)) {
+    s = s.replace(" ", "T");
+    s = s.replace(/(\.\d{3})\d+/, "$1"); // keep max 3 fractional digits
+    if (!/(Z|[+-]\d{2}:?\d{2})$/.test(s)) s += "Z"; // no timezone -> assume UTC
+  }
+
+  return new Date(s);
+}
 
 export function dateFormat(date: Date | string | null | undefined): string {
   if (!date) return "À définir";
 
-  const parsedDate = new Date(date);
-
+  const parsedDate = parseDate(date);
   if (isNaN(parsedDate.getTime())) return "À définir";
 
   return parsedDate.toLocaleDateString("fr-FR", {
     day: "numeric",
     month: "long",
     year: "numeric",
-    timeZone: "Europe/Paris"
+    timeZone: "Europe/Paris",
   });
 }
+export const formatGender = (gender: string | null | undefined) => {
+  if (!gender) return "Non renseigné";
+  switch (gender) {
+    case "MALE": return "Homme";
+    case "FEMALE": return "Femme";
+    default: return gender;
+  }
+};
+
+export const formatRole = (role: string | null | undefined) => {
+  if (!role) return "Non renseigné";
+  switch (role) {
+    case "USER": return "Utilisateur";
+    case "ADMIN": return "Administrateur";
+    default: return role;
+  }
+};
+
+export const formatStatus = (status: string | null | undefined) => {
+  switch (status) {
+    case "ACTIVE": return "Actif";
+    case "iNACTIVE": return "Inactif";
+    default: return status;
+  }
+};

@@ -20,7 +20,7 @@ export default function InviteForm() {
     const [state, action, pending] = useActionState(sendInviteAction, initialState);
 
     return (
-        <div className="flex flex-col space-y-4 w-full lg:w-[50%]">
+        <div>
             <form action={action} noValidate>
                 <Field>
                     <InputGroup>

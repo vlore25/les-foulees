@@ -7,7 +7,7 @@ import { Separator } from "@radix-ui/react-separator";
 import Image from "next/image";
 import { assoAdress } from "@/components/const/const";
 import { BodyDescription, Title3, Title4 } from "@/components/ui/typography";
-import CustomLink from "@/components/ui/customlink";
+import CustomLink from "@/components/ui/Customlink";
 
 interface Footer2Props {
   className?: string;
@@ -45,8 +45,8 @@ const Footer = ({ className }: Footer2Props) => {
           </div>
           {/*LIENS*/}
           <div className="flex flex-col items-center sm:items-start">
-            <Title4 className="text-primary-foreground">Liens utiles</Title4>
-            <ul className="flex flex-col items-center sm:items-start">
+            <Title4 className="text-primary-foreground sm:mb-1">Liens utiles</Title4>
+            <ul className="flex flex-col items-center sm:items-start sm:space-y-1">
               {navItems.map((item) => (
                 <CustomLink key={item.title} href={item.href} text={item.title} className="text-primary-foreground text-center" />
               ))}
@@ -54,7 +54,7 @@ const Footer = ({ className }: Footer2Props) => {
           </div>
           {/*SOCIAL*/}
           <div className="flex flex-col items-center sm:items-start">
-            <Title4 className="text-primary-foreground">Nous suivre</Title4>
+            <Title4 className="text-primary-foreground sm:mb-1">Nous suivre</Title4>
             <ul>
               {social.map((item) => (
                 <CustomLink key={item.title} href={item.href} text={item.title} linkIcon={SiFacebook} className="text-primary-foreground" />

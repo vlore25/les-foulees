@@ -1,4 +1,4 @@
-import CustomLink from "@/components/ui/customlink";
+import CustomLink from "@/components/ui/Customlink";
 import { BodyDescription, BodyP, Title2, Title3 } from "@/components/ui/typography";
 import { getFeaturedEvent } from "@/src/features/events/dal";
 import { dateFormat } from "@/src/lib/utils";

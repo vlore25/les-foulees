@@ -52,3 +52,5 @@ export const getProfile = cache(async (userId: string) => {
 
   return user;
 });
+
+export type GetProfileType = NonNullable<Awaited<ReturnType<typeof getProfile>>>

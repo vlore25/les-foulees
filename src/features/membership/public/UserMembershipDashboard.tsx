@@ -1,15 +1,15 @@
 'use client'
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AlertCircle, CheckCircle, Clock, Download, Calendar, User, FileText } from "lucide-react";
+import { AlertCircle, CheckCircle, Clock } from "lucide-react";
 import ErrorCard from "@/components/common/feedback/ErrorCard";
 import { MembershipForm } from "./MembershipForm";
 import { UpdatePPSForm } from "./UpdatePPSForm";
 import { MembershipStatus } from "@/prisma/generated/enums";
 import { memberCardPdf } from "../memberCardPdf";
-import { cn } from "@/src/lib/utils";
-import { TypographyH1, TypographyH3, TypographyPageDescription, TypographyP, TypographyDetail } from "@/components/ui/typography";
+import { BodyDescription, BodyP, Title3, Title4 } from "@/components/ui/typography";
+import DownloadLink from "@/components/ui/DownloadLink";
+import ErrorText from "@/components/common/feedback/ErrorText";
 
 const STATUS_INFO = {
     [MembershipStatus.PENDING]: {
@@ -46,20 +46,16 @@ export default function UserMembershipDashboard({ user, season, membership }: Us
 
     if (!season) {
         return (
-            <div className="w-full max-w-4xl mx-auto px-4">
-                <ErrorCard
-                    title="Inscriptions fermées"
-                    message="Aucune saison n'est ouverte aux inscriptions pour le moment."
-                />
-            </div>
+            <ErrorCard
+                title="Inscriptions fermées"
+                message="Aucune saison n'est ouverte aux inscriptions pour le moment."
+            />
         );
     }
 
-    // Un partenaire invité n'a pas encore rempli ses infos (certificat/licence) 
-    // s'il n'a ni n° de licence ni certificat, mais qu'il a une adhésion de type COUPLE
-    const isIncompletePartner = membership && 
-        membership.type === 'COUPLE' && 
-        !membership.ffaLicenseNumber && 
+    const isIncompletePartner = membership &&
+        membership.type === 'COUPLE' &&
+        !membership.ffaLicenseNumber &&
         !membership.certificateUrl &&
         membership.status === 'PENDING';
 
@@ -69,108 +65,92 @@ export default function UserMembershipDashboard({ user, season, membership }: Us
         const Icon = info.icon;
 
         return (
-            <div className="w-full max-w-4xl mx-auto space-y-8 px-2">
-                <div className="relative overflow-hidden bg-white rounded-tl-[3rem] rounded-br-[3rem] border-none shadow-xl">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-bl-full -mr-16 -mt-16" />
-                    
-                    <div className="p-8 sm:p-12 relative">
-                        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
-                            <div className="space-y-2">
-                                <Badge className="bg-primary/10 text-primary hover:bg-primary/20 border-none font-black uppercase tracking-widest text-xs px-3 py-1">
-                                    Saison {season.name}
-                                </Badge>
-                                <TypographyH1 className="text-3xl sm:text-4xl text-slate-900">
-                                    Mon Adhésion
-                                </TypographyH1>
-                            </div>
-                            
-                            <div className={cn(
-                                "flex items-center gap-3 px-6 py-3 rounded-lg border font-bold uppercase tracking-widest text-sm",
-                                info.color
-                            )}>
-                                <Icon className="w-5 h-5" />
-                                <span>{info.label}</span>
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-                            <div className="space-y-3 p-6 bg-muted/30 rounded-lg border border-primary/5">
-                                <div className="flex items-center gap-2 text-primary">
-                                    <User size={14} />
-                                    <TypographyDetail className="text-primary not-italic">Type d'offre</TypographyDetail>
-                                </div>
-                                <TypographyP className="text-xl font-bold text-slate-800 italic">
-                                    {TYPE_LABELS[membership.type] || membership.type}
-                                </TypographyP>
-                            </div>
-
-                            <div className="space-y-3 p-6 bg-muted/30 rounded-lg border border-primary/5">
-                                <div className="flex items-center gap-2 text-primary">
-                                    <Calendar size={14} />
-                                    <TypographyDetail className="text-primary not-italic">Date de demande</TypographyDetail>
-                                </div>
-                                <TypographyP className="text-xl font-bold text-slate-800 italic">
-                                    {new Date(membership.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
-                                </TypographyP>
-                            </div>
-
-                            <div className="space-y-3 p-6 bg-muted/30 rounded-lg border border-primary/5">
-                                <div className="flex items-center gap-2 text-primary">
-                                    <FileText size={14} />
-                                    <TypographyDetail className="text-primary not-italic">Paiement</TypographyDetail>
-                                </div>
-                                <TypographyP className="text-xl font-bold text-slate-800 italic">
-                                    {membership.paymentMethod || "Virement"}
-                                </TypographyP>
-                            </div>
-                        </div>
-
-                        {status === 'VALIDATED' ? (
-                            <div className="flex justify-center pt-4">
-                                <Button 
-                                    onClick={() => memberCardPdf({
-                                        userData: user,
-                                        memberShipData: membership,
-                                        season: season
-                                    })}
-                                    className="px-8 py-6 rounded-lg font-black uppercase tracking-widest flex items-center gap-3 shadow-lg hover:shadow-primary/20 transition-all hover:scale-105 text-sm"
-                                >
-                                    <Download size={20} />
-                                    Télécharger ma carte
-                                </Button>
-                            </div>
-                        ) : (
-                            <div className="flex items-start gap-4 bg-primary/5 p-6 rounded-lg border border-primary/10">
-                                <Clock className="w-6 h-6 shrink-0 mt-0.5 text-primary" />
-                                <div className="space-y-1">
-                                    <TypographyH3 className="text-base tracking-tight">Dossier en cours d'examen</TypographyH3>
-                                    <TypographyP className="text-slate-600 italic">Votre demande est en cours de validation par le bureau. Un email de confirmation vous sera envoyé prochainement.</TypographyP>
-                                </div>
-                            </div>
-                        )}
-
-                        {!membership.ffaLicenseNumber && (
-                            <div className="mt-8 pt-8 border-t border-slate-100 space-y-4 animate-in fade-in">
-                                <div className="space-y-1">
-                                    <TypographyH3 className="text-lg font-bold text-slate-800">
-                                        Mettre à jour mon attestation PPS
-                                    </TypographyH3>
-                                    <TypographyP className="text-slate-500 text-sm">
-                                        Votre attestation PPS a expiré ou va bientôt expirer ? Vous pouvez charger la nouvelle version ci-dessous. Votre dossier repassera temporairement en attente de validation par l'administration.
-                                    </TypographyP>
-                                </div>
-                                <UpdatePPSForm currentCertificateUrl={membership.certificateUrl} />
-                            </div>
-                        )}
-
+            <div>
+                <div className="flex gap-3">
+                    <Title3 className="text-muted-foreground">
+                        Saison {season.name}
+                    </Title3>
+                    <div className="flex gap-1 items-center ">
+                        <Icon className="text-primary" size={20} />
+                        <BodyDescription className="text-primary">{info.label}</BodyDescription>
                     </div>
+                </div>
+                <div className="flex-col space-y-6">
+                    <div className="grid grid-cols-1 my-2 space-y-2">
+                        <div>
+                            <BodyDescription>Type d'offre</BodyDescription>
+                            <BodyP className="font-semibold">
+                                {TYPE_LABELS[membership.type] || membership.type}
+                            </BodyP>
+                        </div>
+                        <div>
+                            <div>
+                                <BodyDescription>Date de demande</BodyDescription>
+                                <BodyP className="font-semibold">
+                                    {new Date(membership.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                                </BodyP>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div>
+                                <BodyDescription>Paiement</BodyDescription>
+                                <BodyP className="font-semibold">
+                                    {membership.paymentMethod || "Virement"}
+                                </BodyP>
+                            </div>
+                        </div>
+                    </div>
+
+                    {status === 'VALIDATED' ? (
+                        <div
+                            onClickCapture={(e) => {
+                                e.preventDefault();
+                                memberCardPdf({
+                                    userData: user,
+                                    memberShipData: membership,
+                                    season: season
+                                });
+                            }}
+                        >
+                            <DownloadLink
+                                url="#"
+                                text="Télécharger ma carte"
+                            />
+                        </div>
+                    ) : (
+                        <div className="flex-col">
+                            <Button disabled>
+                                Télécharger ma carte
+                            </Button>
+                            <ErrorText>Votre demande est en cours de validation par le bureau. Un email de confirmation vous sera envoyé prochainement.</ErrorText>
+                        </div>
+                    )}
+                    {!membership.ffaLicenseNumber && (
+                        <div className="animate-in fade-in flex-col space-y-3">
+                            <div className="space-y-1">
+                                <Title4 className='text-muted-foreground mb-1'>Mettre à jour mon attestation PPS</Title4>
+                                <BodyDescription>
+                                    Votre attestation PPS a expiré ou va bientôt expirer ? Vous pouvez charger la nouvelle version ci-dessous. Votre dossier repassera temporairement en attente de validation par l'administration.
+                                </BodyDescription>
+                            </div>
+                            <UpdatePPSForm currentCertificateUrl={membership.certificateUrl} />
+                        </div>
+                    )}
+
                 </div>
             </div>
         );
     }
 
+    const formTitle = !membership
+        ? "Nouvelle adhésion"
+        : isIncompletePartner
+            ? "Compléter mon dossier"
+            : "Corriger ma demande";
+
     return (
-        <div className="w-full max-w-4xl mx-auto space-y-10 px-2">
+        <div className="space-y-10 ">
             {membership && membership.status === 'REJECTED' && (
                 <div className="animate-in fade-in slide-in-from-top-4 duration-500">
                     <ErrorCard
@@ -179,19 +159,15 @@ export default function UserMembershipDashboard({ user, season, membership }: Us
                     />
                 </div>
             )}
-
             <div className="space-y-3 text-center md:text-left">
-                <Badge className="bg-primary/10 text-primary border-none font-black uppercase tracking-widest text-xs px-3 py-1">
+                <Title3 className="text-muted-foreground">
                     Saison {season.name}
-                </Badge>
-                <TypographyH1>
-                    {membership ? "Corriger ma demande" : "Nouvelle Adhésion"}
-                </TypographyH1>
-                <TypographyPageDescription>
+                </Title3>
+                <Title4 className='text-primary mb-1'>{formTitle}</Title4>
+                <BodyDescription>
                     Rejoignez les Foulées Avrillaises pour une nouvelle saison de course et de convivialité.
-                </TypographyPageDescription>
+                </BodyDescription>
             </div>
-
             <MembershipForm
                 userProfile={user}
                 season={season}

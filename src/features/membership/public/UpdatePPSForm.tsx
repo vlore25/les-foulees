@@ -1,10 +1,12 @@
 "use client"
 
-import { useActionState, useEffect, useState } from "react"
+import { useActionState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { FileInput } from "@/components/ui/file-input"
 import { updatePPSCertificateAction } from "../memberships.actions"
-import { Loader2, CheckCircle2, AlertCircle } from "lucide-react"
+import { Loader2 } from "lucide-react"
+import ErrorText from "@/components/common/feedback/ErrorText"
+import { toast } from "sonner"
 
 interface UpdatePPSFormProps {
     currentCertificateUrl?: string | null;
@@ -17,19 +19,18 @@ const initialState = {
 }
 
 export function UpdatePPSForm({ currentCertificateUrl }: UpdatePPSFormProps) {
+
     const [state, action, pending] = useActionState(updatePPSCertificateAction, initialState);
-    const [showSuccess, setShowSuccess] = useState(false);
 
     useEffect(() => {
-        if (state?.success) {
-            setShowSuccess(true);
-            const timer = setTimeout(() => setShowSuccess(false), 5000);
-            return () => clearTimeout(timer);
-        }
-    }, [state?.success]);
+        if (!state?.message) return;
+
+        if (state.success) toast.success(state.message)
+        else toast.error(state.message)
+    }, [state])
 
     return (
-        <form action={action} className="space-y-4">
+        <form action={action} className="space-y-6">
             <div className="space-y-2">
                 <FileInput
                     id="medicalCertificate"
@@ -39,28 +40,13 @@ export function UpdatePPSForm({ currentCertificateUrl }: UpdatePPSFormProps) {
                     label={currentCertificateUrl ? "Sélectionner une nouvelle attestation PPS" : "Sélectionner votre attestation PPS *"}
                 />
                 {state?.errors?.medicalCertificate && (
-                    <p className="text-xs text-red-500 font-bold italic">{state.errors.medicalCertificate[0]}</p>
+                    <ErrorText>{state.errors.medicalCertificate[0]}</ErrorText>
                 )}
             </div>
-
-            {state?.message && !state.success && (
-                <div className="flex items-center gap-2 text-red-600 bg-red-50 p-3 rounded-lg border border-red-100 text-sm">
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span>{state.message}</span>
-                </div>
-            )}
-
-            {showSuccess && (
-                <div className="flex items-center gap-2 text-green-700 bg-green-50 p-3 rounded-lg border border-green-100 text-sm">
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>{state?.message || "Attestation PPS mise à jour avec succès ! Votre dossier est repassé en attente de validation."}</span>
-                </div>
-            )}
-
             <Button
                 type="submit"
                 disabled={pending}
-                className="w-full sm:w-auto px-6 font-bold uppercase tracking-wider text-xs"
+                className="w-full sm:w-auto"
             >
                 {pending ? (
                     <>

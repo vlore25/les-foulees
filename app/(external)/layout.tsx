@@ -10,7 +10,7 @@ export default function ExternalLayout({
   return (
     <div className="flex flex-col">
       <Header />
-      <main className="min-h-screen my-3">
+      <main className="min-h-screen mb-3">
         {children}
       </main>
       <Footer />

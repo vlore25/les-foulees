@@ -112,6 +112,13 @@
                   "kind": "scalar"
                 }
               },
+              "googlePhotosLink": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -224,6 +231,9 @@
                 },
                 "distances": {
                   "column": "distances"
+                },
+                "googlePhotosLink": {
+                  "column": "googlePhotosLink"
                 },
                 "id": {
                   "column": "id"
@@ -1684,6 +1694,11 @@
                   },
                   "nullable": true
                 },
+                "googlePhotosLink": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -2849,7 +2864,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "93b5fca6fe2eaa08c810ea7d6259b9894cbff249956900af1c9c2b65a42063dd"
+    "storageHash": "98c2e0bcce84aa742f3bed6f8ef1c518b71255de53caa0f56c3f62b2593b1d3c"
   },
   "execution": {
     "executionHash": "502d80180a1105770f0ff0f2287b90f2c9375bbd02a4f505537278c9ff7d814d",

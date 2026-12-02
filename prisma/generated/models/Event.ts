@@ -37,6 +37,7 @@ export type EventMinAggregateOutputType = {
   visibility: $Enums.Visibility | null
   createdAt: Date | null
   updatedAt: Date | null
+  googlePhotosLink: string | null
 }
 
 export type EventMaxAggregateOutputType = {
@@ -52,6 +53,7 @@ export type EventMaxAggregateOutputType = {
   visibility: $Enums.Visibility | null
   createdAt: Date | null
   updatedAt: Date | null
+  googlePhotosLink: string | null
 }
 
 export type EventCountAggregateOutputType = {
@@ -70,6 +72,7 @@ export type EventCountAggregateOutputType = {
   visibility: number
   createdAt: number
   updatedAt: number
+  googlePhotosLink: number
   _all: number
 }
 
@@ -87,6 +90,7 @@ export type EventMinAggregateInputType = {
   visibility?: true
   createdAt?: true
   updatedAt?: true
+  googlePhotosLink?: true
 }
 
 export type EventMaxAggregateInputType = {
@@ -102,6 +106,7 @@ export type EventMaxAggregateInputType = {
   visibility?: true
   createdAt?: true
   updatedAt?: true
+  googlePhotosLink?: true
 }
 
 export type EventCountAggregateInputType = {
@@ -120,6 +125,7 @@ export type EventCountAggregateInputType = {
   visibility?: true
   createdAt?: true
   updatedAt?: true
+  googlePhotosLink?: true
   _all?: true
 }
 
@@ -211,6 +217,7 @@ export type EventGroupByOutputType = {
   visibility: $Enums.Visibility
   createdAt: Date
   updatedAt: Date
+  googlePhotosLink: string | null
   _count: EventCountAggregateOutputType | null
   _min: EventMinAggregateOutputType | null
   _max: EventMaxAggregateOutputType | null
@@ -250,7 +257,9 @@ export type EventWhereInput = {
   visibility?: Prisma.EnumVisibilityFilter<"Event"> | $Enums.Visibility
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
+  googlePhotosLink?: Prisma.StringNullableFilter<"Event"> | string | null
   registrations?: Prisma.EventRegistrationListRelationFilter
+  publicPhotos?: Prisma.EventPublicPhotosListRelationFilter
 }
 
 export type EventOrderByWithRelationInput = {
@@ -269,7 +278,9 @@ export type EventOrderByWithRelationInput = {
   visibility?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  googlePhotosLink?: Prisma.SortOrderInput | Prisma.SortOrder
   registrations?: Prisma.EventRegistrationOrderByRelationAggregateInput
+  publicPhotos?: Prisma.EventPublicPhotosOrderByRelationAggregateInput
 }
 
 export type EventWhereUniqueInput = Prisma.AtLeast<{
@@ -291,7 +302,9 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   visibility?: Prisma.EnumVisibilityFilter<"Event"> | $Enums.Visibility
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
+  googlePhotosLink?: Prisma.StringNullableFilter<"Event"> | string | null
   registrations?: Prisma.EventRegistrationListRelationFilter
+  publicPhotos?: Prisma.EventPublicPhotosListRelationFilter
 }, "id">
 
 export type EventOrderByWithAggregationInput = {
@@ -310,6 +323,7 @@ export type EventOrderByWithAggregationInput = {
   visibility?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  googlePhotosLink?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.EventCountOrderByAggregateInput
   _max?: Prisma.EventMaxOrderByAggregateInput
   _min?: Prisma.EventMinOrderByAggregateInput
@@ -334,6 +348,7 @@ export type EventScalarWhereWithAggregatesInput = {
   visibility?: Prisma.EnumVisibilityWithAggregatesFilter<"Event"> | $Enums.Visibility
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
+  googlePhotosLink?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
 }
 
 export type EventCreateInput = {
@@ -352,7 +367,9 @@ export type EventCreateInput = {
   visibility?: $Enums.Visibility
   createdAt?: Date | string
   updatedAt?: Date | string
+  googlePhotosLink?: string | null
   registrations?: Prisma.EventRegistrationCreateNestedManyWithoutEventInput
+  publicPhotos?: Prisma.EventPublicPhotosCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateInput = {
@@ -371,7 +388,9 @@ export type EventUncheckedCreateInput = {
   visibility?: $Enums.Visibility
   createdAt?: Date | string
   updatedAt?: Date | string
+  googlePhotosLink?: string | null
   registrations?: Prisma.EventRegistrationUncheckedCreateNestedManyWithoutEventInput
+  publicPhotos?: Prisma.EventPublicPhotosUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventUpdateInput = {
@@ -390,7 +409,9 @@ export type EventUpdateInput = {
   visibility?: Prisma.EnumVisibilityFieldUpdateOperationsInput | $Enums.Visibility
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  googlePhotosLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrations?: Prisma.EventRegistrationUpdateManyWithoutEventNestedInput
+  publicPhotos?: Prisma.EventPublicPhotosUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateInput = {
@@ -409,7 +430,9 @@ export type EventUncheckedUpdateInput = {
   visibility?: Prisma.EnumVisibilityFieldUpdateOperationsInput | $Enums.Visibility
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  googlePhotosLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   registrations?: Prisma.EventRegistrationUncheckedUpdateManyWithoutEventNestedInput
+  publicPhotos?: Prisma.EventPublicPhotosUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateManyInput = {
@@ -428,6 +451,7 @@ export type EventCreateManyInput = {
   visibility?: $Enums.Visibility
   createdAt?: Date | string
   updatedAt?: Date | string
+  googlePhotosLink?: string | null
 }
 
 export type EventUpdateManyMutationInput = {
@@ -446,6 +470,7 @@ export type EventUpdateManyMutationInput = {
   visibility?: Prisma.EnumVisibilityFieldUpdateOperationsInput | $Enums.Visibility
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  googlePhotosLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type EventUncheckedUpdateManyInput = {
@@ -464,6 +489,7 @@ export type EventUncheckedUpdateManyInput = {
   visibility?: Prisma.EnumVisibilityFieldUpdateOperationsInput | $Enums.Visibility
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  googlePhotosLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type StringNullableListFilter<$PrismaModel = never> = {
@@ -490,6 +516,7 @@ export type EventCountOrderByAggregateInput = {
   visibility?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  googlePhotosLink?: Prisma.SortOrder
 }
 
 export type EventMaxOrderByAggregateInput = {
@@ -505,6 +532,7 @@ export type EventMaxOrderByAggregateInput = {
   visibility?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  googlePhotosLink?: Prisma.SortOrder
 }
 
 export type EventMinOrderByAggregateInput = {
@@ -520,6 +548,7 @@ export type EventMinOrderByAggregateInput = {
   visibility?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  googlePhotosLink?: Prisma.SortOrder
 }
 
 export type EventScalarRelationFilter = {
@@ -562,6 +591,20 @@ export type EnumVisibilityFieldUpdateOperationsInput = {
   set?: $Enums.Visibility
 }
 
+export type EventCreateNestedOneWithoutPublicPhotosInput = {
+  create?: Prisma.XOR<Prisma.EventCreateWithoutPublicPhotosInput, Prisma.EventUncheckedCreateWithoutPublicPhotosInput>
+  connectOrCreate?: Prisma.EventCreateOrConnectWithoutPublicPhotosInput
+  connect?: Prisma.EventWhereUniqueInput
+}
+
+export type EventUpdateOneRequiredWithoutPublicPhotosNestedInput = {
+  create?: Prisma.XOR<Prisma.EventCreateWithoutPublicPhotosInput, Prisma.EventUncheckedCreateWithoutPublicPhotosInput>
+  connectOrCreate?: Prisma.EventCreateOrConnectWithoutPublicPhotosInput
+  upsert?: Prisma.EventUpsertWithoutPublicPhotosInput
+  connect?: Prisma.EventWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.EventUpdateToOneWithWhereWithoutPublicPhotosInput, Prisma.EventUpdateWithoutPublicPhotosInput>, Prisma.EventUncheckedUpdateWithoutPublicPhotosInput>
+}
+
 export type EventCreateNestedOneWithoutRegistrationsInput = {
   create?: Prisma.XOR<Prisma.EventCreateWithoutRegistrationsInput, Prisma.EventUncheckedCreateWithoutRegistrationsInput>
   connectOrCreate?: Prisma.EventCreateOrConnectWithoutRegistrationsInput
@@ -574,6 +617,102 @@ export type EventUpdateOneRequiredWithoutRegistrationsNestedInput = {
   upsert?: Prisma.EventUpsertWithoutRegistrationsInput
   connect?: Prisma.EventWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.EventUpdateToOneWithWhereWithoutRegistrationsInput, Prisma.EventUpdateWithoutRegistrationsInput>, Prisma.EventUncheckedUpdateWithoutRegistrationsInput>
+}
+
+export type EventCreateWithoutPublicPhotosInput = {
+  id?: string
+  title: string
+  imgUrl: string
+  description?: string | null
+  dateStart?: Date | string | null
+  dateEnd?: Date | string | null
+  location: string
+  distances?: Prisma.EventCreatedistancesInput | string[]
+  meals?: Prisma.EventCreatemealsInput | string[]
+  accommodations?: Prisma.EventCreateaccommodationsInput | string[]
+  type: $Enums.EventType
+  isFeatured?: boolean
+  visibility?: $Enums.Visibility
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  googlePhotosLink?: string | null
+  registrations?: Prisma.EventRegistrationCreateNestedManyWithoutEventInput
+}
+
+export type EventUncheckedCreateWithoutPublicPhotosInput = {
+  id?: string
+  title: string
+  imgUrl: string
+  description?: string | null
+  dateStart?: Date | string | null
+  dateEnd?: Date | string | null
+  location: string
+  distances?: Prisma.EventCreatedistancesInput | string[]
+  meals?: Prisma.EventCreatemealsInput | string[]
+  accommodations?: Prisma.EventCreateaccommodationsInput | string[]
+  type: $Enums.EventType
+  isFeatured?: boolean
+  visibility?: $Enums.Visibility
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  googlePhotosLink?: string | null
+  registrations?: Prisma.EventRegistrationUncheckedCreateNestedManyWithoutEventInput
+}
+
+export type EventCreateOrConnectWithoutPublicPhotosInput = {
+  where: Prisma.EventWhereUniqueInput
+  create: Prisma.XOR<Prisma.EventCreateWithoutPublicPhotosInput, Prisma.EventUncheckedCreateWithoutPublicPhotosInput>
+}
+
+export type EventUpsertWithoutPublicPhotosInput = {
+  update: Prisma.XOR<Prisma.EventUpdateWithoutPublicPhotosInput, Prisma.EventUncheckedUpdateWithoutPublicPhotosInput>
+  create: Prisma.XOR<Prisma.EventCreateWithoutPublicPhotosInput, Prisma.EventUncheckedCreateWithoutPublicPhotosInput>
+  where?: Prisma.EventWhereInput
+}
+
+export type EventUpdateToOneWithWhereWithoutPublicPhotosInput = {
+  where?: Prisma.EventWhereInput
+  data: Prisma.XOR<Prisma.EventUpdateWithoutPublicPhotosInput, Prisma.EventUncheckedUpdateWithoutPublicPhotosInput>
+}
+
+export type EventUpdateWithoutPublicPhotosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dateEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  distances?: Prisma.EventUpdatedistancesInput | string[]
+  meals?: Prisma.EventUpdatemealsInput | string[]
+  accommodations?: Prisma.EventUpdateaccommodationsInput | string[]
+  type?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  visibility?: Prisma.EnumVisibilityFieldUpdateOperationsInput | $Enums.Visibility
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  googlePhotosLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrations?: Prisma.EventRegistrationUpdateManyWithoutEventNestedInput
+}
+
+export type EventUncheckedUpdateWithoutPublicPhotosInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  imgUrl?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dateStart?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  dateEnd?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  location?: Prisma.StringFieldUpdateOperationsInput | string
+  distances?: Prisma.EventUpdatedistancesInput | string[]
+  meals?: Prisma.EventUpdatemealsInput | string[]
+  accommodations?: Prisma.EventUpdateaccommodationsInput | string[]
+  type?: Prisma.EnumEventTypeFieldUpdateOperationsInput | $Enums.EventType
+  isFeatured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  visibility?: Prisma.EnumVisibilityFieldUpdateOperationsInput | $Enums.Visibility
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  googlePhotosLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  registrations?: Prisma.EventRegistrationUncheckedUpdateManyWithoutEventNestedInput
 }
 
 export type EventCreateWithoutRegistrationsInput = {
@@ -592,6 +731,8 @@ export type EventCreateWithoutRegistrationsInput = {
   visibility?: $Enums.Visibility
   createdAt?: Date | string
   updatedAt?: Date | string
+  googlePhotosLink?: string | null
+  publicPhotos?: Prisma.EventPublicPhotosCreateNestedManyWithoutEventInput
 }
 
 export type EventUncheckedCreateWithoutRegistrationsInput = {
@@ -610,6 +751,8 @@ export type EventUncheckedCreateWithoutRegistrationsInput = {
   visibility?: $Enums.Visibility
   createdAt?: Date | string
   updatedAt?: Date | string
+  googlePhotosLink?: string | null
+  publicPhotos?: Prisma.EventPublicPhotosUncheckedCreateNestedManyWithoutEventInput
 }
 
 export type EventCreateOrConnectWithoutRegistrationsInput = {
@@ -644,6 +787,8 @@ export type EventUpdateWithoutRegistrationsInput = {
   visibility?: Prisma.EnumVisibilityFieldUpdateOperationsInput | $Enums.Visibility
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  googlePhotosLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicPhotos?: Prisma.EventPublicPhotosUpdateManyWithoutEventNestedInput
 }
 
 export type EventUncheckedUpdateWithoutRegistrationsInput = {
@@ -662,6 +807,8 @@ export type EventUncheckedUpdateWithoutRegistrationsInput = {
   visibility?: Prisma.EnumVisibilityFieldUpdateOperationsInput | $Enums.Visibility
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  googlePhotosLink?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  publicPhotos?: Prisma.EventPublicPhotosUncheckedUpdateManyWithoutEventNestedInput
 }
 
 
@@ -671,10 +818,12 @@ export type EventUncheckedUpdateWithoutRegistrationsInput = {
 
 export type EventCountOutputType = {
   registrations: number
+  publicPhotos: number
 }
 
 export type EventCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   registrations?: boolean | EventCountOutputTypeCountRegistrationsArgs
+  publicPhotos?: boolean | EventCountOutputTypeCountPublicPhotosArgs
 }
 
 /**
@@ -694,6 +843,13 @@ export type EventCountOutputTypeCountRegistrationsArgs<ExtArgs extends runtime.T
   where?: Prisma.EventRegistrationWhereInput
 }
 
+/**
+ * EventCountOutputType without action
+ */
+export type EventCountOutputTypeCountPublicPhotosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.EventPublicPhotosWhereInput
+}
+
 
 export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -711,7 +867,9 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   visibility?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  googlePhotosLink?: boolean
   registrations?: boolean | Prisma.Event$registrationsArgs<ExtArgs>
+  publicPhotos?: boolean | Prisma.Event$publicPhotosArgs<ExtArgs>
   _count?: boolean | Prisma.EventCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["event"]>
 
@@ -731,6 +889,7 @@ export type EventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   visibility?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  googlePhotosLink?: boolean
 }, ExtArgs["result"]["event"]>
 
 export type EventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -749,6 +908,7 @@ export type EventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   visibility?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  googlePhotosLink?: boolean
 }, ExtArgs["result"]["event"]>
 
 export type EventSelectScalar = {
@@ -767,11 +927,13 @@ export type EventSelectScalar = {
   visibility?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  googlePhotosLink?: boolean
 }
 
-export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "imgUrl" | "description" | "dateStart" | "dateEnd" | "location" | "distances" | "meals" | "accommodations" | "type" | "isFeatured" | "visibility" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
+export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "imgUrl" | "description" | "dateStart" | "dateEnd" | "location" | "distances" | "meals" | "accommodations" | "type" | "isFeatured" | "visibility" | "createdAt" | "updatedAt" | "googlePhotosLink", ExtArgs["result"]["event"]>
 export type EventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   registrations?: boolean | Prisma.Event$registrationsArgs<ExtArgs>
+  publicPhotos?: boolean | Prisma.Event$publicPhotosArgs<ExtArgs>
   _count?: boolean | Prisma.EventCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type EventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -781,6 +943,7 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   name: "Event"
   objects: {
     registrations: Prisma.$EventRegistrationPayload<ExtArgs>[]
+    publicPhotos: Prisma.$EventPublicPhotosPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -798,6 +961,7 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     visibility: $Enums.Visibility
     createdAt: Date
     updatedAt: Date
+    googlePhotosLink: string | null
   }, ExtArgs["result"]["event"]>
   composites: {}
 }
@@ -1193,6 +1357,7 @@ readonly fields: EventFieldRefs;
 export interface Prisma__EventClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   registrations<T extends Prisma.Event$registrationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$registrationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventRegistrationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  publicPhotos<T extends Prisma.Event$publicPhotosArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Event$publicPhotosArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EventPublicPhotosPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1237,6 +1402,7 @@ export interface EventFieldRefs {
   readonly visibility: Prisma.FieldRef<"Event", 'Visibility'>
   readonly createdAt: Prisma.FieldRef<"Event", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Event", 'DateTime'>
+  readonly googlePhotosLink: Prisma.FieldRef<"Event", 'String'>
 }
     
 
@@ -1651,6 +1817,30 @@ export type Event$registrationsArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   distinct?: Prisma.EventRegistrationScalarFieldEnum | Prisma.EventRegistrationScalarFieldEnum[]
+}
+
+/**
+ * Event.publicPhotos
+ */
+export type Event$publicPhotosArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the EventPublicPhotos
+   */
+  select?: Prisma.EventPublicPhotosSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the EventPublicPhotos
+   */
+  omit?: Prisma.EventPublicPhotosOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.EventPublicPhotosInclude<ExtArgs> | null
+  where?: Prisma.EventPublicPhotosWhereInput
+  orderBy?: Prisma.EventPublicPhotosOrderByWithRelationInput | Prisma.EventPublicPhotosOrderByWithRelationInput[]
+  cursor?: Prisma.EventPublicPhotosWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.EventPublicPhotosScalarFieldEnum | Prisma.EventPublicPhotosScalarFieldEnum[]
 }
 
 /**

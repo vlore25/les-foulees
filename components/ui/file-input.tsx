@@ -24,7 +24,7 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
     };
 
     return (
-      <div className="space-y-2 w-full">
+      <div className="space-y-2 w-full sm:max-w-md lg:max-w-lg">
         {label && <Label htmlFor={inputId}>{label}</Label>}
         <div className="relative">
           <input
@@ -37,9 +37,9 @@ export const FileInput = React.forwardRef<HTMLInputElement, FileInputProps>(
           />
           <label
             htmlFor={inputId}
-            className="flex items-center gap-3 w-full border border-slate-200 rounded-lg p-2 bg-white cursor-pointer hover:bg-slate-50/80 transition-colors"
+            className="flex items-center h-9 gap-3 w-full border border-input rounded-sm bg-secondary-background cursor-pointer hover:bg-slate-50/80 transition-colors"
           >
-            <span className="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-black uppercase tracking-wider px-3.5 py-2 rounded-md border border-slate-200 transition-colors shrink-0">
+            <span className="bg-primary hover:bg-primary-500 h-full text-muted text-[10px] font-semibold capitalize tracking-wider px-3.5 py-2 rounded-r-sm transition-colors shrink-0">
               {buttonText}
             </span>
             <span className="text-xs text-slate-500 truncate">

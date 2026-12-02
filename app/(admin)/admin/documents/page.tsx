@@ -1,48 +1,38 @@
+import PageContentAdmin from "@/components/common/PageContentAdmin";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import LegalDocForm from "@/src/features/docs/components/admin/LegalDocsForm";
-import LegalDocsList from "@/src/features/docs/components/admin/LegalDocsList";
+import LegalDocsTable from "@/src/features/docs/components/admin/LegalDocsTable";
 
 export default function documentsPage() {
-
     const tabsContent = [
         {
-            name: 'Gestion de documents',
-            value: 'user-gestion',
-            content: (
-                <LegalDocsList />
-            )
+            name: "Gestion des documents",
+            value: "docs-gestion",
+            content: <LegalDocsTable />,
         },
         {
-            name: 'Ajouter un document',
-            value: 'invite',
-            content: (
-                <LegalDocForm />
-            )
+            name: "Ajouter un document",
+            value: "doc-add",
+            content: <LegalDocForm />,
         },
-    ]
+    ];
 
     return (
-        <div className='flex flex-col space-y-4 w-full'>
-            <h3>Gestion des documents administratifs</h3>
-            <Tabs defaultValue='user-gestion' className='gap-4'>
-                <TabsList className='bg-background'>
-                    {/** Tabs Buttons*/}
-                    {tabsContent.map(tab => (
-                        <TabsTrigger
-                            key={tab.value}
-                            value={tab.value}
-                        >
+        <PageContentAdmin title="Gestion des documents administratifs">
+            <Tabs defaultValue="docs-gestion" className="gap-4">
+                <TabsList className="bg-background">
+                    {tabsContent.map((tab) => (
+                        <TabsTrigger key={tab.value} value={tab.value}>
                             {tab.name}
                         </TabsTrigger>
                     ))}
                 </TabsList>
-                {/** Tabs content will render here*/}
-                {tabsContent.map(tab => (
+                {tabsContent.map((tab) => (
                     <TabsContent key={tab.value} value={tab.value}>
                         {tab.content}
                     </TabsContent>
                 ))}
             </Tabs>
-        </div>
+        </PageContentAdmin>
     );
 }

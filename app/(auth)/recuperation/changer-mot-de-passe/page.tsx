@@ -4,10 +4,10 @@ interface PageProps {
     searchParams: { token: string }
 }
 
-export default async function NewPasswordPage({ searchParams }: PageProps){
+export default async function NewPasswordPage({ searchParams }: PageProps) {
     const token = (await searchParams).token;
 
     return (
-        <NewPassword token={token}/>
+        <NewPassword token={token} />
     );
 }
