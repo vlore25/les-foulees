@@ -1,10 +1,11 @@
 "use client"
 
 import { useState } from "react";
-import { Calendar, CalendarX, MapPin, Tag } from "lucide-react";
+import { Calendar, CalendarX, MapPin, Star, Tag } from "lucide-react";
 import { getAssetUrl, formatEventType, dateFormat } from "@/src/lib/utils";
 import { EventRowActions } from "./EventRowAction";
 import { BodyDescription, Title4 } from "@/components/ui/typography";
+import { Badge } from "@/components/ui/badge";
 import InputSearch from "@/components/ui/InputSearch";
 import EmptyCategory from "@/components/common/feedback/EmptyCategory";
 import EventParticipantsModal from "../../../../../components/ui/EventParticipantsModal";
@@ -48,11 +49,19 @@ export default function AdminEventCards({ events }: EventsProps) {
                         </div>
 
                         <div className="pl-2 flex flex-col grow">
-                            <div className="flex justify-between items-center">
-                                <Title4 className="text-primary">
-                                    {event.title}
-                                </Title4>
-                                <EventRowActions eventId={event.id} />
+                            <div className="flex justify-between items-center gap-2">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                    <Title4 className="text-primary">
+                                        {event.title}
+                                    </Title4>
+                                    {event.isFeatured && (
+                                        <Badge variant="default" size="sm">
+                                            <Star className="fill-current" />
+                                            À la une
+                                        </Badge>
+                                    )}
+                                </div>
+                                <EventRowActions eventId={event.id} isFeatured={event.isFeatured} />
                             </div>
                             <ul className="py-1">
                                 <li className="flex items-center gap-2 ">

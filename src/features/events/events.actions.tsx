@@ -217,6 +217,68 @@ export async function deleteEventAction(eventId: string) {
   revalidatePath("/evenements");
 }
 
+//========TOGGLE FEATURED EVENT=========
+/**
+ * Toggles an event as the single featured event displayed on the homepage.
+ */
+export async function toggleFeaturedEventAction(eventId: string) {
+  const user = await getCurrentUser();
+  if (user?.role !== "ADMIN") {
+    return { success: false, message: "Seul un administrateur peut effectuer cette action." };
+  }
+
+  try {
+    const isFeatured = await prisma.$transaction(async (tx) => {
+      const existing = await tx.event.findUnique({
+        where: { id: eventId },
+        select: { isFeatured: true },
+      });
+
+      if (!existing) {
+        throw new Error("EVENT_NOT_FOUND");
+      }
+
+      if (existing.isFeatured) {
+        await tx.event.update({
+          where: { id: eventId },
+          data: { isFeatured: false },
+        });
+        return false;
+      }
+
+      // Ensure only one event can be featured on the homepage at a time.
+      await tx.event.updateMany({
+        where: { isFeatured: true },
+        data: { isFeatured: false },
+      });
+
+      await tx.event.update({
+        where: { id: eventId },
+        data: { isFeatured: true },
+      });
+
+      return true;
+    });
+
+    revalidatePath("/");
+    revalidatePath("/admin/evenements");
+
+    return {
+      success: true,
+      isFeatured,
+      message: isFeatured
+        ? "Événement affiché sur la page d'accueil."
+        : "Événement retiré de la page d'accueil.",
+    };
+  } catch (error) {
+    if (error instanceof Error && error.message === "EVENT_NOT_FOUND") {
+      return { success: false, message: "Événement introuvable." };
+    }
+    console.error("Erreur toggleFeaturedEventAction :", error);
+    return { success: false, message: "Erreur lors de la mise à jour de l'événement à la une." };
+  }
+}
+
 //========JOIN EVENT=========
 function isEventRegistrationClosed(dateStart: Date | null | undefined): boolean {
   if (!dateStart) return false;

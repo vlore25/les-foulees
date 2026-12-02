@@ -1,6 +1,8 @@
 // src/features/events/admin/EventsTableDesktop.tsx
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Star } from "lucide-react";
 import { EventRowActions } from "./EventRowAction";
 import type { EventItem } from "../../dal";
 import EventParticipantsModal from "@/components/ui/EventParticipantsModal";
@@ -28,7 +30,17 @@ export default function EventsTableDesktop({ events }: EventsProps) {
                     {events?.map((event) => {
                         return (
                             <TableRow key={event.id}>
-                                <TableCell className="font-medium">{event.title}</TableCell>
+                                <TableCell className="font-medium">
+                                    <div className="flex items-center gap-2">
+                                        <span>{event.title}</span>
+                                        {event.isFeatured && (
+                                            <Badge variant="default" size="sm">
+                                                <Star className="fill-current" />
+                                                À la une
+                                            </Badge>
+                                        )}
+                                    </div>
+                                </TableCell>
                                 <TableCell>
                                     {event.dateStart
                                         ? new Date(event.dateStart).toLocaleDateString("fr-FR", {
@@ -68,7 +80,7 @@ export default function EventsTableDesktop({ events }: EventsProps) {
                                 </TableCell>
 
                                 <TableCell className="text-right">
-                                    <EventRowActions eventId={event.id} />
+                                    <EventRowActions eventId={event.id} isFeatured={event.isFeatured} />
                                 </TableCell>
                             </TableRow>
                         )

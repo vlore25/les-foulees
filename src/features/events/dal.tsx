@@ -32,7 +32,7 @@ export async function getAllEvents({ includeParticipants = false } = {}) {
   const session = await getSession();
 
   const eventsPromise = db.orm.public.Event
-    .select('id', 'title', 'imgUrl', 'dateStart', 'dateEnd', 'location', 'type', 'description')
+    .select('id', 'title', 'imgUrl', 'dateStart', 'dateEnd', 'location', 'type', 'description', 'isFeatured')
     .include('registrations', (reg) =>
       reg.where({ userId: session?.userId ?? "" }).select('id')
     )
@@ -66,6 +66,7 @@ export async function getAllEvents({ includeParticipants = false } = {}) {
     dateEnd: event.dateEnd ? new Date(event.dateEnd) : null,
     location: event.location,
     type: event.type,
+    isFeatured: event.isFeatured,
     isParticipant: Boolean(session?.userId && event.registrations.length > 0),
     participantCount: includeParticipants ? (countMap.get(event.id) || 0) : undefined,
   }));
